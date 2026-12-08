@@ -9,8 +9,9 @@ const KEY = 'profile';
  * 저장 형식 버전.
  * 1 → 2 (2026-12-08): 아바타 목록이 임시 도형 3종에서 그림 아바타 6종으로 바뀜.
  *   v1 의 avatarId(avatar-02·03 = 임시 도형)는 같은 id 의 새 그림과 다른 캐릭터라, 모두 기본 아바타로 옮긴다.
+ * 2 → 3 (2026-12-08): 미션 진행 기록 `missions` 추가 (빈 기록으로 시작).
  */
-export const PROFILE_SCHEMA_VERSION = 2;
+export const PROFILE_SCHEMA_VERSION = 3;
 
 function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -38,6 +39,7 @@ export function createProfile(input: { nickname: string; grade: Grade; avatarId?
     coins: STARTING_WALLET.coins,
     classCode: null,
     visitedBuildings: [],
+    missions: {},
     lastPosition: null,
     createdAt: now,
     updatedAt: now,
@@ -50,9 +52,11 @@ export function loadProfile(): StudentProfile | null {
   if (!p || typeof p !== 'object') return null;
   const cur = p.schemaVersion === PROFILE_SCHEMA_VERSION ? p : migrate(p);
   if (!cur || typeof cur.nickname !== 'string' || ![4, 5, 6].includes(cur.grade)) return null;
-  // 목록에서 빠진 캐릭터를 쓰던 프로필은 기본 아바타로
-  if (!isAvatarId(cur.avatarId)) return saveProfile({ ...cur, avatarId: DEFAULT_AVATAR_ID });
-  return cur;
+  // 미션 기록이 깨져 있으면 빈 기록으로, 목록에서 빠진 캐릭터를 쓰던 프로필은 기본 아바타로
+  const missionsOk = !!cur.missions && typeof cur.missions === 'object';
+  const avatarOk = isAvatarId(cur.avatarId);
+  if (missionsOk && avatarOk) return cur;
+  return saveProfile({ ...cur, missions: missionsOk ? cur.missions : {}, avatarId: avatarOk ? cur.avatarId : DEFAULT_AVATAR_ID });
 }
 
 /** 저장 형식이 바뀌면 여기서 옛 데이터를 새 형식으로 바꾼다. 바꾼 결과는 바로 저장한다. */
@@ -60,6 +64,9 @@ function migrate(old: StudentProfile): StudentProfile | null {
   let p = old;
   if (p.schemaVersion === 1) {
     p = { ...p, schemaVersion: 2, avatarId: DEFAULT_AVATAR_ID };
+  }
+  if (p.schemaVersion === 2) {
+    p = { ...p, schemaVersion: 3, missions: {} };
   }
   if (p.schemaVersion !== PROFILE_SCHEMA_VERSION) return null;
   return saveProfile(p);

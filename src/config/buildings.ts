@@ -15,8 +15,9 @@ const STD = {
   exitPoint: { x: 0, y: 48 },
 };
 
-const planned = (items: [string, string, BuildingActivity['aiKind']?][]): BuildingActivity[] =>
-  items.map(([id, title, aiKind]) => ({ id, title, aiKind, status: 'planned' }));
+/** 건물 활동 목록. 4번째 값이 true 면 미션으로 열린 활동 (content/missions 에 미션이 있음) — 내부 화면의 '준비 중' 목록에서 빠진다 */
+const planned = (items: [string, string, BuildingActivity['aiKind']?, boolean?][]): BuildingActivity[] =>
+  items.map(([id, title, aiKind, open]) => ({ id, title, aiKind, status: open ? 'available' : 'planned' }));
 
 function building(
   id: string,
@@ -77,7 +78,7 @@ export const BUILDINGS: BuildingDef[] = [
     planned([
       ['blocks', '블록코딩'],
       ['algorithm', '알고리즘'],
-      ['if-loop', '조건문과 반복문'],
+      ['if-loop', '조건문과 반복문', 'rule-sim', true],
       ['debugging', '디버깅'],
       ['game-making', '게임 제작'],
       ['external-apps', '교육용 코딩 웹앱 연결'],
@@ -119,7 +120,7 @@ export const BUILDINGS: BuildingDef[] = [
       ['news', '뉴스 제작'],
       ['storyboard', '스토리보드'],
       ['content', '디지털 콘텐츠 제작'],
-      ['fake-news', '가짜 뉴스 판별'],
+      ['fake-news', '가짜 뉴스 판별', 'rule-sim', true],
     ]),
     'assets/buildings/media-center.png',
     {

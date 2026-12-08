@@ -137,7 +137,7 @@ export default function CampusScreen({ profile, setProfile, onExitToTitle, onRes
         </div>
       )}
 
-      {showJoystick && <VirtualJoystick disabled={overlayOpen} />}
+      {showJoystick && !building && <VirtualJoystick disabled={overlayOpen} />}
 
       {target && !overlayOpen && <InteractButton target={target} onPress={() => activate(target)} />}
 
@@ -149,7 +149,7 @@ export default function CampusScreen({ profile, setProfile, onExitToTitle, onRes
         />
       )}
 
-      {building && <BuildingInterior building={building} onExit={exitBuilding} />}
+      {building && <BuildingInterior building={building} profile={profile} setProfile={setProfile} onExit={exitBuilding} />}
 
       {menuOpen && !confirmReset && (
         <div className="modal-backdrop">

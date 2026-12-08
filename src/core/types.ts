@@ -38,6 +38,8 @@ export interface StudentProfile {
   /** 추후 학급 입장 코드로 연결 */
   classCode: string | null;
   visitedBuildings: string[];
+  /** 미션 진행 기록 (미션 id → 진행). 보상은 처음 완료할 때 한 번만 준다 (v3~) */
+  missions: Record<string, MissionProgress>;
   /** 마지막으로 서 있던 캠퍼스 위치 (발 기준) */
   lastPosition: Vec2 | null;
   createdAt: string;
@@ -85,8 +87,7 @@ export interface AvatarDef {
 export interface BuildingActivity {
   id: string;
   title: string;
-  /** 'ai-real' = 브라우저 ML 등 실제 AI, 'rule-sim' = 규칙 기반 시뮬레이션, 'none' = 해당 없음 */
-  aiKind?: 'ai-real' | 'rule-sim' | 'none';
+  aiKind?: AiKind;
   status: 'planned' | 'available';
 }
 
@@ -214,7 +215,10 @@ export interface NpcDef {
   dialogue: string[];
 }
 
-// ───────── 미션·보상 (v0.1 에서는 데이터 구조만) ─────────
+// ───────── 미션·보상 ─────────
+
+/** 'ai-real' = 브라우저 ML 등 실제 AI, 'rule-sim' = 규칙 기반 시뮬레이션, 'none' = AI 와 무관 */
+export type AiKind = 'ai-real' | 'rule-sim' | 'none';
 
 export interface MissionReward {
   xp: number;
@@ -223,17 +227,79 @@ export interface MissionReward {
   badgeId?: string;
 }
 
+/** 로봇 길 찾기 격자. 좌표는 칸 번호 (왼쪽 위 = 0,0) */
+export type RobotDir = 'up' | 'right' | 'down' | 'left';
+export type RobotCommand = 'forward' | 'left' | 'right';
+export interface RobotGrid {
+  cols: number;
+  rows: number;
+  start: { x: number; y: number; dir: RobotDir };
+  goal: { x: number; y: number };
+  /** 지나갈 수 없는 칸 (바위) */
+  walls: { x: number; y: number }[];
+}
+
+/** 단계 옆에 함께 보여 줄 그림 (데이터로만 정한다) */
+export type MissionVisual =
+  | { kind: 'robot-grid'; grid: RobotGrid }
+  /** 지어낸 기사 카드. 실제 언론사·인물 이름을 쓰지 않는다 */
+  | { kind: 'news'; source: string; date: string; headline: string; body: string; note?: string }
+  /** 단톡방·SNS 메시지 한 개 */
+  | { kind: 'message'; from: string; text: string };
+
+/**
+ * 미션 단계. kind 로 종류를 고른다 — 새 종류는 ui/missions/steps 에 화면을 하나 추가한다.
+ * 모든 문구는 학생이 혼자 읽을 수 있는 "~해요"체.
+ */
+export type MissionStep =
+  /** 설명: 읽고 "다음" */
+  | { kind: 'explain'; title: string; body: string[]; visual?: MissionVisual }
+  /** 선택형 퀴즈: 정답(correct)을 고를 때까지 다시 고를 수 있다. 틀린 선택지에는 feedback 으로 다음 생각을 돕는다 */
+  | {
+      kind: 'choice';
+      title: string;
+      question: string;
+      visual?: MissionVisual;
+      options: { text: string; correct?: boolean; feedback?: string }[];
+      /** 정답을 고른 뒤 보여 줄 설명 */
+      explain: string;
+    }
+  /** 순서 맞추기: items 는 정답 순서로 쓴다 (화면에서는 섞어서 보여 준다) */
+  | { kind: 'order'; title: string; question: string; items: string[]; explain: string; hint?: string }
+  /** 반복 블록으로 로봇 움직이기: 반복 안에 블록을 최대 maxBody 개 넣고 횟수를 정해 실행 */
+  | {
+      kind: 'robot-loop';
+      title: string;
+      question: string;
+      grid: RobotGrid;
+      blocks: RobotCommand[];
+      maxBody: number;
+      maxRepeat: number;
+      hint: string;
+      explain: string;
+    };
+
 export interface MissionDef {
   id: string;
   buildingId: string;
   grades: Grade[];
   title: string;
+  /** 미션 목록에 보이는 한 줄 소개 */
   summary: string;
-  /** 학생이 혼자 읽고 따라 할 수 있는 단계별 안내 */
-  steps: string[];
+  /** 실제 AI 사용 여부 — 화면에 표시한다 */
+  aiKind: AiKind;
+  /** 대략 걸리는 시간 (분) */
+  minutes: number;
+  /** 시작 안내: 이 미션에서 배우는 것 (2~3개) */
+  goals: string[];
+  /** 진행 단계. runner 가 steps 일 때 쓴다 */
+  steps: MissionStep[];
+  /** 완료 화면의 마무리 한마디 */
+  outro: string;
   reward: MissionReward;
-  /** 활동 실행 방식: 내장 모듈 또는 외부 교육용 웹앱 */
+  /** 활동 실행 방식: 데이터 단계(steps), 내장 모듈, 외부 교육용 웹앱 */
   runner:
+    | { type: 'steps' }
     | { type: 'module'; moduleId: string }
     | { type: 'external'; url: string; openIn: 'iframe' | 'newTab' };
 }
@@ -243,6 +309,35 @@ export interface MissionProgress {
   status: 'not-started' | 'in-progress' | 'completed';
   startedAt?: string;
   completedAt?: string;
+  /** 완료한 횟수 (다시 하기 포함). 보상은 첫 완료 때만 */
+  timesCompleted?: number;
+}
+
+// ───────── 건물 내부 ─────────
+
+/** 내부 그림이 없을 때 그리는 간단한 소품 */
+export interface InteriorProp {
+  kind: 'window' | 'screen' | 'shelf' | 'desk' | 'plant' | 'poster' | 'board' | 'lamp' | 'easel' | 'rack';
+  /** 가로 위치 (방 왼쪽 0 ~ 오른쪽 100, 소품 가운데) */
+  x: number;
+  /** 폭 (방 폭 대비 %) */
+  w: number;
+  color?: string;
+}
+
+export interface InteriorDef {
+  buildingId: string;
+  /** 건물 안 분위기 한 줄 (방 이름표 아래) */
+  tagline: string;
+  /** 최종 내부 그림 (public/ 기준 경로). null 이면 아래 색·소품으로 그린다 */
+  backdropSrc: string | null;
+  wall: string;
+  floor: string;
+  /** 벽 아래 띠·간판 색 */
+  trim: string;
+  /** 창 너머·조명 빛 색 */
+  light: string;
+  props: InteriorProp[];
 }
 
 export interface ItemDef {

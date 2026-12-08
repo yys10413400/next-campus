@@ -1,28 +1,45 @@
 import type { Grade, MissionDef } from '../../core/types';
+import { CODING_LAB_MISSIONS } from './coding-lab';
+import { MEDIA_CENTER_MISSIONS } from './media-center';
 
 /**
  * 미션 콘텐츠 등록소.
- * 미션은 게임 엔진 코드에 쓰지 않고, 건물별 파일(예: ai-lab.ts)로 나눠 여기에 모은다.
- * v0.1 에서는 실제 미션이 없다. 아래 EXAMPLE 은 형식 안내용이며 등록되지 않는다.
+ * 미션은 게임 엔진 코드에 쓰지 않고, 건물별 파일(예: coding-lab.ts)로 나눠 여기에 모은다.
+ * 새 미션 추가 방법은 docs/MISSIONS.md 참고. 아래 EXAMPLE 은 형식 안내용이며 등록되지 않는다.
  */
 
 export const EXAMPLE_MISSION: MissionDef = {
-  id: 'coding-lab.sample-loop',
-  buildingId: 'coding-lab',
-  grades: [4, 5, 6],
-  title: '(예시) 반복문으로 로봇 움직이기',
-  summary: '같은 명령을 여러 번 쓰지 않고 반복 블록으로 줄여 봐요.',
-  steps: ['로봇이 가야 할 길을 살펴봐요.', '반복 블록을 끌어다 놓아요.', '실행 버튼을 눌러 확인해요.'],
+  id: 'ai-lab.sample',
+  buildingId: 'ai-lab',
+  grades: [5, 6],
+  title: '(예시) 미션 제목',
+  summary: '미션 목록에 보이는 한 줄 소개예요.',
+  aiKind: 'rule-sim',
+  minutes: 5,
+  goals: ['이 미션에서 배우는 것 1', '배우는 것 2'],
+  steps: [
+    { kind: 'explain', title: '설명 제목', body: ['한 문단에 한 가지 안내만 써요.'] },
+    {
+      kind: 'choice',
+      title: '퀴즈 제목',
+      question: '질문을 써요.',
+      options: [{ text: '정답', correct: true }, { text: '오답', feedback: '다음 생각을 돕는 말' }],
+      explain: '정답을 고른 뒤 보여 줄 설명',
+    },
+  ],
+  outro: '완료 화면의 마무리 한마디',
   reward: { xp: 30, coins: 10 },
-  runner: { type: 'module', moduleId: 'blocks-sample' },
+  runner: { type: 'steps' },
 };
 
-const REGISTRY: MissionDef[] = [
-  // ...import 해서 여기에 추가: ...AI_LAB_MISSIONS, ...CODING_LAB_MISSIONS
-];
+const REGISTRY: MissionDef[] = [...CODING_LAB_MISSIONS, ...MEDIA_CENTER_MISSIONS];
 
 export function getMissions(filter?: { buildingId?: string; grade?: Grade }): MissionDef[] {
   return REGISTRY.filter(
     (m) => (!filter?.buildingId || m.buildingId === filter.buildingId) && (!filter?.grade || m.grades.includes(filter.grade)),
   );
+}
+
+export function getMission(id: string): MissionDef | undefined {
+  return REGISTRY.find((m) => m.id === id);
 }

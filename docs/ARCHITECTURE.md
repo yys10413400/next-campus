@@ -32,14 +32,16 @@ src/
     npcs.ts                  NPC 스프라이트 규격
     game.ts                  이동 속도·카메라·조이스틱 수치
     grades.ts, progression.ts 학년·별명 규칙, 레벨표
-  content/                   ← 교육 콘텐츠 (v0.1 은 형식만)
-    missions/                미션 등록소 + 예시 형식
+    interiors.ts             건물 내부 분위기 (벽·바닥 색, 소품, 내부 그림 경로)
+  content/                   ← 교육 콘텐츠
+    missions/                미션 등록소(index) + 건물별 미션 데이터 (docs/MISSIONS.md)
     items.ts                 아이템·배지 카탈로그
     externalApps.ts          기존 교육용 웹앱 연결 목록
   core/
     types.ts                 모든 데이터 타입 (서버 테이블 설계의 기준)
     events.ts                React↔Phaser 이벤트 버스
-    profile.ts               프로필 생성·검증·저장·초기화
+    profile.ts               프로필 생성·검증·저장·초기화 (저장 형식 v3)
+    missionProgress.ts       미션 시작·완료 기록, 보상 지급(첫 완료만)
     storage/                 StorageAdapter 인터페이스 + LocalStorage 구현
   game/
     createGame.ts            Phaser 설정 (AUTO 렌더러, 화면 픽셀 밀도 렌더링, Arcade 물리)
@@ -47,7 +49,8 @@ src/
     systems/                 이동 계산, 애니메이션 등록, 바닥 재질 타일 그리기(groundRenderer), 입체감 효과(ambience: 그림자·나무 흔들림·구름 그림자), 바닥 사다리꼴 원근(perspective: 바닥 카메라 셰이더 + 서 있는 물체 원근 배치)
     placeholders/            최종 그래픽이 없을 때 쓰는 임시 도형 그리기
   ui/
-    screens/                 Title, StudentSetup, Campus, BuildingInterior, Teacher
+    screens/                 Title, StudentSetup, Campus, BuildingInterior(방 + 미션 보드), Teacher
+    missions/                미션 실행기(MissionRunner), 단계 화면(steps/), 그림(MissionVisual), 보상 연출, 로봇 규칙(robotSim)
     hud/                     Hud, VirtualJoystick, InteractButton, NpcDialog
     common/                  ConfirmDialog, AvatarPreview, Icons
   styles/                    tokens.css (디자인 토큰), global.css
@@ -72,6 +75,8 @@ public/assets/*              최종 그래픽 리소스 자리 (현재 비어 �
 
 **건물 출입**: 씬이 매 프레임 가장 가까운 입구(반경 안)를 찾음 → `interact:target` → React 가 "들어가기" 버튼 표시 → 버튼/E → React 가 `BuildingInterior` 를 위에 덮고 `input:lock(true)`, 방문 기록 저장 → "나가기"/Esc → `building:exit` → 씬이 플레이어를 `anchor + exitPoint` 로 옮김 → `input:lock(false)`.
 캠퍼스 씬은 건물 안에 있는 동안에도 파괴되지 않으므로 다시 불러오는 시간이 없다.
+
+**미션**: 미션 보드 "시작" → `MissionRunner` (건물 내부 위에 덮임, `input:lock` 은 건물 안에 있는 동안 계속 true) → "미션 시작하기" 때 `startMission` 저장 → 단계마다 `onSolved` 가 와야 "다음" → 마지막 단계 뒤 `completeMission` (첫 완료면 XP·코인 지급) → 프로필 저장 → 건물 내부의 HUD 가 +N 연출.
 
 **이동**: 키보드(우선) 또는 조이스틱 → `resolveMovement()` 가 대각선 길이를 1로 보정, 4방향 중 큰 축 방향 선택 → Arcade 물리 속도 적용 → 발 위치 충돌 박스가 건물·소품 충돌 영역(Zone)과 충돌.
 
