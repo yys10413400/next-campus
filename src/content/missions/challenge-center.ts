@@ -3,6 +3,7 @@ import type { MissionDef, MissionStep } from '../../core/types';
 /**
  * 챌린지 센터 미션.
  * - 0과 1 비밀 암호: CS Unplugged ‘점 세기(이진수)’, ‘숫자로 그림 그리기(픽셀)’ 활동을 옮긴 것 (docs/CURRICULUM_RESEARCH.md).
+ * - 카드 뒤집기 마술: CS Unplugged ‘패리티 마술’ (가로·세로 짝수 맞추기로 뒤집힌 카드 찾기).
  * 'random' 단계는 시작할 때마다 다른 문제를 뽑는다.
  */
 
@@ -77,6 +78,55 @@ const SMILE = ['0111110', '1000001', '1010101', '1000001', '1011101', '1000001',
 const ARROW = ['0001000', '0011100', '0101010', '1001001', '0001000', '0001000', '0001000'];
 
 const FLIP_FB = '0과 1이 거꾸로 됐어요. 칠한 칸이 1이에요.';
+
+/* ── 카드 뒤집기 마술 (CS 언플러그드 ‘패리티 마술’) ─────────── */
+
+/** 가로줄·세로줄마다 색 카드(1)가 짝수가 되도록 마지막 칸과 마지막 줄을 더한다 */
+function withParity(base: string[]): string[] {
+  const rows = base.map((r) => r + ([...r].filter((c) => c === '1').length % 2 ? '1' : '0'));
+  const cols = rows[0].length;
+  let last = '';
+  for (let x = 0; x < cols; x++) last += rows.filter((r) => r[x] === '1').length % 2 ? '1' : '0';
+  return [...rows, last];
+}
+
+/** (x, y) 카드 한 장을 뒤집는다 */
+function flipAt(rows: string[], x: number, y: number): string[] {
+  return rows.map((r, j) => (j === y ? r.slice(0, x) + (r[x] === '1' ? '0' : '1') + r.slice(x + 1) : r));
+}
+
+/** 뒤집힌 카드 찾기 문제 */
+function findFlipped(base: string[], x: number, y: number, title: string): MissionStep {
+  return {
+    kind: 'pick-cell',
+    title,
+    question: '마술사가 눈을 감은 사이 친구가 카드 한 장을 뒤집었어요. 뒤집힌 카드를 찾아 눌러요.',
+    rows: flipAt(withParity(base), x, y),
+    answer: { x, y },
+    extraLine: true,
+    retry: '가로줄마다 색 카드를 세어 홀수인 줄을 찾고, 세로줄도 똑같이 세어 봐요.',
+    hint: '색 카드가 홀수인 가로줄 하나와 세로줄 하나가 있어요. 두 줄이 만나는 카드가 뒤집힌 카드예요.',
+    explain: '마술의 비밀은 ‘짝수 맞추기’예요. 한 장이 뒤집히면 그 카드가 있는 가로줄과 세로줄만 홀수가 돼요.',
+  };
+}
+
+/** 줄 끝에 놓을 카드 고르기 */
+function parityCard(row: string): MissionStep {
+  const n = [...row].filter((c) => c === '1').length;
+  const odd = n % 2 === 1;
+  return {
+    kind: 'choice',
+    title: '짝수 맞추기',
+    question: `이 가로줄에는 칠한 칸(색 카드)이 ${n}장 있어요. 마술사는 줄 끝에 카드를 한 장 더 놓아 색 카드를 짝수로 맞춰요. 어떤 카드를 놓아야 할까요?`,
+    visual: { kind: 'pixels', rows: [row] },
+    options: [
+      { text: '색 면이 보이게', correct: odd, feedback: odd ? undefined : `${n}장에 한 장을 더하면 ${n + 1}장, 홀수가 돼요.` },
+      { text: '뒷면이 보이게', correct: !odd, feedback: odd ? `그러면 색 카드가 ${n}장 그대로라 홀수예요.` : undefined },
+      { text: '아무 카드나 괜찮아요', feedback: '아무 카드나 놓으면 짝수가 깨질 수 있어요. 색 카드 수를 세어 봐요.' },
+    ],
+    explain: `맞아요! ${odd ? `${n} + 1 = ${n + 1}` : `${n}장 그대로`}, 짝수가 됐어요. 마술사는 가로줄과 세로줄마다 이렇게 카드를 더해 둬요.`,
+  };
+}
 
 export const CHALLENGE_CENTER_MISSIONS: MissionDef[] = [
   {
@@ -218,6 +268,119 @@ export const CHALLENGE_CENTER_MISSIONS: MissionDef[] = [
       },
     ],
     outro: '0과 1 암호를 풀었어요! 이제 컴퓨터의 비밀 언어를 읽을 수 있어요.',
+    reward: { xp: 50, coins: 15 },
+    runner: { type: 'steps' },
+  },
+  {
+    id: 'challenge-center.parity-magic',
+    buildingId: 'challenge-center',
+    grades: [4, 5, 6],
+    title: '카드 뒤집기 마술: 틀린 곳 찾기',
+    summary: '친구가 몰래 뒤집은 카드 한 장을 단숨에 찾아내는 마술! 컴퓨터가 데이터 오류를 찾는 비밀을 배워요.',
+    aiKind: 'rule-sim',
+    minutes: 10,
+    goals: [
+      '데이터가 보내지는 동안 바뀔(오류) 수 있다는 것을 알아요.',
+      '짝수 맞추기(패리티)로 바뀐 곳을 찾아요.',
+      '바코드·QR코드처럼 오류를 찾는 기술이 어디에 쓰이는지 알아요.',
+    ],
+    steps: [
+      {
+        kind: 'explain',
+        title: '마술사의 비밀',
+        body: [
+          '마술사가 카드를 늘어놓고, 마지막에 “조금 더 어렵게!” 하며 가로 한 줄, 세로 한 줄을 더 놓아요.',
+          '그다음 눈을 감은 사이 친구가 카드 한 장을 뒤집어요. 마술사는 눈을 뜨자마자 그 카드를 찾아내요!',
+          '비밀은 마술사가 더한 카드에 있어요. 마술사는 가로줄과 세로줄마다 색 카드가 늘 짝수가 되도록 카드를 더해 뒀어요. 이것을 ‘패리티(짝수 맞추기)’라고 해요.',
+        ],
+      },
+      {
+        kind: 'random',
+        variants: [[parityCard('10110')], [parityCard('11000')], [parityCard('11111')], [parityCard('01100')]],
+      },
+      {
+        kind: 'random',
+        variants: [
+          [findFlipped(['1010', '0110', '1101', '0011'], 2, 1, '마술 도전: 작은 판')],
+          [findFlipped(['1100', '0101', '1011', '0010'], 0, 2, '마술 도전: 작은 판')],
+          [findFlipped(['0111', '1001', '0100', '1110'], 3, 3, '마술 도전: 작은 판')],
+        ],
+      },
+      {
+        kind: 'random',
+        variants: [
+          [findFlipped(['10110', '01101', '11000', '00111', '10011'], 3, 2, '마술 도전: 큰 판')],
+          [findFlipped(['01010', '11100', '00101', '10011', '01110'], 1, 4, '마술 도전: 큰 판')],
+          [findFlipped(['11001', '00110', '10101', '01011', '11100'], 4, 0, '마술 도전: 큰 판')],
+          [findFlipped(['00111', '10100', '01011', '11010', '00101'], 5, 3, '마술 도전: 큰 판 (더한 카드)')],
+        ],
+      },
+      {
+        kind: 'choice',
+        title: '두 장이 뒤집히면?',
+        question: '친구가 같은 가로줄에 있는 카드 두 장을 뒤집었어요. 마술사는 어떻게 될까요?',
+        options: [
+          { text: '가로줄은 다시 짝수가 돼서, 어느 카드인지 정확히 찾기 어려워요.', correct: true },
+          { text: '두 장 모두 쉽게 찾아요.', feedback: '같은 줄에서 두 장이 바뀌면 그 줄은 홀수 → 짝수로 돌아와요. 가로줄 단서가 사라져요.' },
+          { text: '카드가 저절로 원래대로 돌아가요.', feedback: '카드는 그대로예요. 단서가 줄어드는 것이 문제예요.' },
+        ],
+        explain: '맞아요! 이 마술은 한 장이 바뀌었을 때 가장 잘 통해요. 그래서 실제 컴퓨터는 더 많은 검사용 정보를 붙여 여러 곳의 오류도 찾아요.',
+      },
+      {
+        kind: 'random',
+        variants: [
+          [
+            {
+              kind: 'choice',
+              title: '어디에 쓰일까요?',
+              question: '물건 바코드의 맨 끝 숫자는 무엇을 하는 숫자일까요?',
+              options: [
+                { text: '앞 숫자들이 바르게 읽혔는지 확인하는 검사 숫자예요.', correct: true },
+                { text: '물건 가격이에요.', feedback: '가격은 가게 컴퓨터에 따로 저장돼요.' },
+                { text: '아무 뜻 없는 장식이에요.', feedback: '맨 끝 숫자는 앞 숫자들로 계산해서 정해요.' },
+              ],
+              explain: '맞아요! 계산대에서 바코드가 잘못 읽히면 검사 숫자가 맞지 않아 “삑” 다시 읽어요. 카드 마술과 같은 원리예요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '어디에 쓰일까요?',
+              question: 'QR코드는 일부가 더럽거나 찢어져도 읽힐 때가 많아요. 왜 그럴까요?',
+              options: [
+                { text: '오류를 찾고 고칠 수 있는 여분의 정보가 함께 들어 있어서요.', correct: true },
+                { text: '휴대폰이 빠진 부분을 마음대로 지어내서요.', feedback: '지어내는 게 아니라, 미리 넣어 둔 검사용 정보로 되살려요.' },
+                { text: 'QR코드는 절대 찢어지지 않아서요.', feedback: '종이 QR코드도 찢어질 수 있어요.' },
+              ],
+              explain: '맞아요! 마술사가 더한 카드처럼, QR코드에도 오류를 찾고 고치는 정보가 들어 있어요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '어디에 쓰일까요?',
+              question: '사진을 인터넷으로 보낼 때 0과 1 하나가 바뀌면 어떻게 될까요?',
+              options: [
+                { text: '컴퓨터가 검사용 정보로 오류를 알아채고, 다시 보내 달라고 하거나 고쳐요.', correct: true },
+                { text: '아무도 알 수 없어요.', feedback: '컴퓨터는 검사용 정보를 함께 보내서 바뀐 것을 알아챌 수 있어요.' },
+                { text: '사진이 영원히 사라져요.', feedback: '오류를 찾으면 다시 받거나 고칠 수 있어요.' },
+              ],
+              explain: '맞아요! 0과 1은 전선이나 전파를 지나며 가끔 바뀌어요. 컴퓨터는 패리티 같은 방법으로 오류를 찾아 바로잡아요.',
+            },
+          ],
+        ],
+      },
+      {
+        kind: 'explain',
+        title: '정리: 오류를 찾는 컴퓨터',
+        body: [
+          '데이터는 보내고 저장하는 동안 가끔 바뀌어요. 이것을 ‘오류’라고 해요.',
+          '마술사처럼 검사용 정보(패리티)를 더해 두면, 바뀐 곳을 찾아 고칠 수 있어요.',
+          '교실에서 종이 카드 36장으로 친구에게 이 마술을 보여 줘 봐요! (CS 언플러그드 활동)',
+        ],
+      },
+    ],
+    outro: '카드 마술 성공! 여러분은 이제 컴퓨터가 오류를 찾는 비밀을 알아요.',
     reward: { xp: 50, coins: 15 },
     runner: { type: 'steps' },
   },

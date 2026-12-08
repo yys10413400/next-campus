@@ -307,6 +307,35 @@ export type MissionStep =
       explain: string;
     }
   /**
+   * 조건문 로봇: '깃발에 닿을 때까지 반복 { 만약 앞이 막혔다면 [then] 아니면 [else] }'.
+   * 학생은 then·else 칸에 명령 블록을 하나씩 고른다. 반복 횟수는 세지 않는다 (엔트리의 '~할 때까지 반복').
+   */
+  | {
+      kind: 'robot-if';
+      title: string;
+      question: string;
+      grid: RobotGrid;
+      blocks: RobotCommand[];
+      hint: string;
+      explain: string;
+    }
+  /**
+   * 칸 고르기: 카드 격자('1' = 색 면, '0' = 뒷면)에서 정답 칸 하나를 누른다 (카드 뒤집기 마술 등).
+   * extraLine 이면 마지막 줄·마지막 칸을 '마술사가 더한 카드'로 살짝 다르게 보여 준다.
+   */
+  | {
+      kind: 'pick-cell';
+      title: string;
+      question: string;
+      rows: string[];
+      answer: { x: number; y: number };
+      extraLine?: boolean;
+      /** 틀린 칸을 눌렀을 때 덧붙이는 말 */
+      retry?: string;
+      hint: string;
+      explain: string;
+    }
+  /**
    * AI 가르치기: 예시에 이름표를 붙여(분류) AI 를 학습시키고, 처음 보는 시험 예시로 확인한다.
    * AI 는 "가장 닮은 예시"를 찾아 그 이름표를 따라 한다 (최근접 이웃, ui/missions/aiTrainer.ts).
    * 시험 예시를 모두 맞히면 통과.

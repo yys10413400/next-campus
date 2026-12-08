@@ -2339,3 +2339,109 @@ button.code-block:active:not(:disabled) {
   padding: 0;
   line-height: 1.8;
 }
+
+/* 조건문 로봇 */
+.if-body {
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.if-branch {
+  border-left: 5px solid #8a5cc7;
+  background: #f4eefc;
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  padding: var(--space-2) var(--space-3);
+}
+.if-branch.is-active {
+  outline: 3px solid var(--c-gold);
+}
+.if-label {
+  font-weight: 800;
+  color: #4b2a7a;
+  margin-bottom: var(--space-2);
+}
+.if-label::before {
+  content: '◇ ';
+}
+.if-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.if-choices .code-block {
+  padding: 0 var(--space-3);
+  background: #c9d6e3;
+  color: #17324d;
+  box-shadow: 0 3px 0 #9fb3c4;
+}
+.if-choices .code-block.is-picked {
+  background: #2a7fd0;
+  color: var(--c-white);
+  box-shadow: 0 3px 0 #1a5a99;
+}
+.if-choices .code-block.is-picked::after {
+  content: ' ✓';
+}
+
+/* 칸 고르기 (카드 뒤집기 마술) */
+.pick-grid {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+.pick-card {
+  aspect-ratio: 1;
+  min-width: var(--touch-min);
+  border-radius: 6px;
+  border: 2px solid #17324d;
+  background: repeating-linear-gradient(45deg, #dfe6ec 0 5px, #cfd9e2 5px 10px);
+  cursor: pointer;
+  font-weight: 900;
+  font-size: 18px;
+  color: #17324d;
+  padding: 0;
+}
+.pick-card.is-on {
+  background: #e05a47;
+  border-color: #8f2b1d;
+  color: var(--c-white);
+}
+.pick-card.is-extra {
+  box-shadow: inset 0 0 0 3px #f2c94c;
+}
+.pick-card.is-wrong {
+  opacity: 0.55;
+}
+.pick-card.is-right {
+  outline: 4px solid var(--c-gold);
+  outline-offset: 2px;
+}
+.pick-card:disabled {
+  cursor: default;
+}
+.pick-legend {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+  font-size: var(--fs-s);
+  color: var(--c-text-muted);
+}
+.pick-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: -2px;
+  border: 1px solid #17324d;
+}
+.pick-swatch.on {
+  background: #e05a47;
+}
+.pick-swatch.off {
+  background: #cfd9e2;
+}
+.pick-swatch.extra {
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 3px #f2c94c;
+}

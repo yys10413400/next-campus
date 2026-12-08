@@ -9,6 +9,8 @@ import OrderStep from './steps/OrderStep';
 import RobotLoopStep from './steps/RobotLoopStep';
 import TrainAiStep from './steps/TrainAiStep';
 import PromptBuildStep from './steps/PromptBuildStep';
+import RobotIfStep from './steps/RobotIfStep';
+import PickCellStep from './steps/PickCellStep';
 import RewardReveal from './RewardReveal';
 import { rollSteps } from './rollSteps';
 
@@ -224,5 +226,9 @@ function StepView({ step, onSolved }: { step: MissionStep; onSolved: () => void 
       return <TrainAiStep step={step} onSolved={onSolved} />;
     case 'prompt-build':
       return <PromptBuildStep step={step} onSolved={onSolved} />;
+    case 'robot-if':
+      return <RobotIfStep step={step} onSolved={onSolved} />;
+    case 'pick-cell':
+      return <PickCellStep step={step} onSolved={onSolved} />;
   }
 }

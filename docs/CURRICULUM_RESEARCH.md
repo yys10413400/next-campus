@@ -34,8 +34,12 @@
 | 점 카드·숫자 그림 | 챌린지 센터 `challenge-center.binary` 0과 1 비밀 암호 | **새로 만듦** |
 | 티처블머신·AI for Oceans | AI 연구소 `ai-lab.fruit-sorter` | 있음 |
 | AI 윤리·챗봇 오류 | AI 연구소 `ai-lab.wrong-answer`, `ai-lab.prompt-design` | 있음 |
-| 카드 뒤집기 마술 | 챌린지 센터 (다음 후보) | 예정 |
-| 조건문(만약 ~라면) | 코딩 연구소 (다음 후보: 조건 블록이 있는 로봇) | 예정 — 새 단계 종류 필요 |
+| 카드 뒤집기 마술 | 챌린지 센터 `challenge-center.parity-magic` 카드 뒤집기 마술: 틀린 곳 찾기 | **새로 만듦** |
+| 조건문(만약 ~라면) | 코딩 연구소 `coding-lab.condition-robot` 조건문 로봇 (새 단계 `robot-if`) | **새로 만듦** |
+
+### 추가 조사 (2026-12-08)
+- 카드 뒤집기 마술: 학생이 5×5 로 카드를 놓으면 교사가 가로·세로 한 줄씩 더해 색 카드를 짝수로 맞추고, 한 장 뒤집힌 카드를 홀수 줄의 교차점으로 찾는다. 바코드·QR코드와 연결해 마무리 (CS Unplugged, CS Field Guide).
+- 조건문: 미로 퍼즐로 조건문을 소개하는 수업안, 벽에 닿으면 동작을 바꾸는 엔트리 예제, 로봇 시점에서 방향을 판단하는 웹 미로 도구. 엔트리의 ‘~할 때까지 반복’ + ‘만약 ~라면’ 조합을 미로 로봇으로 옮김.
 
 ## 4. 참고한 자료
 - 인천광역시교육청, AI리드&워크 사례나눔집 — https://aicei.ice.go.kr/ebook/book/20240229_134749/text.html
@@ -50,3 +54,6 @@
 - 5학년 실과 엔트리 수업 자료 (GitHub) — https://github.com/digitalchoco0714/grade5-entry-lessons
 - CS Unplugged (오류 찾기·이진수·이미지 표현) — https://www.csunplugged.org/en/topics/error-detection-and-correction/parity-magic/
 - Code.org AI for Oceans — https://code.org/oceans , 수업안 https://curriculum.code.org/hoc/plugged/9/
+- CS Field Guide, The parity magic trick — https://www.csfieldguide.org.nz/en/chapters/coding-error-control/the-parity-magic-trick/
+- Epic Games, 조건문 수업안 (미로 퍼즐) — https://dev.epicgames.com/documentation/fortnite/conditional-statements-lesson-plan-in-fortnite-creative?lang=ko
+- 헬로메이플 엔트리 튜토리얼 (벽에 닿으면) — https://www.hellomaple.org/

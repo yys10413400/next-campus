@@ -1,4 +1,4 @@
-import type { MissionDef, MissionStep, RobotCommand, RobotGrid } from '../../core/types';
+import type { MissionDef, MissionStep, RobotCommand, RobotDir, RobotGrid } from '../../core/types';
 
 /**
  * 코딩 연구소 미션. 데이터만 쓴다 — 화면은 ui/missions 가 단계 종류(kind)에 맞춰 그린다.
@@ -288,6 +288,48 @@ function fixLoop(o: {
 }
 
 const ORDER_EXPLAIN = '좋아요! 로봇은 순서가 하나만 바뀌어도 엉뚱하게 움직여요. 그래서 알고리즘은 순서가 아주 중요해요.';
+
+/* ── 조건문 미로 ─────────────────────────────────────── */
+
+/**
+ * 글자 그림으로 미로 만들기: '#' 바위, '.' 길, 'S' 출발, 'G' 깃발.
+ * 길 밖(바위)이 많으므로 직접 좌표를 쓰는 것보다 읽기 쉽다.
+ */
+function maze(rows: string[], dir: RobotDir): RobotGrid {
+  const walls: { x: number; y: number }[] = [];
+  let start = { x: 0, y: 0 };
+  let goal = { x: 0, y: 0 };
+  rows.forEach((r, y) =>
+    [...r].forEach((c, x) => {
+      if (c === '#') walls.push({ x, y });
+      if (c === 'S') start = { x, y };
+      if (c === 'G') goal = { x, y };
+    }),
+  );
+  return { cols: rows[0].length, rows: rows.length, start: { ...start, dir }, goal, walls };
+}
+
+/** 오른쪽으로만 꺾이는 소용돌이 */
+const SPIRAL_R = maze(['S....', '####.', '..G#.', '.###.', '.....'], 'right');
+/** 왼쪽으로만 꺾이는 소용돌이 */
+const SPIRAL_L = maze(['....S', '.####', '.#G..', '.###.', '.....'], 'left');
+/** 위로 출발, 오른쪽으로 꺾이는 길 */
+const HOOK_R = maze(['......', '.####.', '.#G...', 'S#####'], 'up');
+/** 위로 출발, 왼쪽으로 꺾이는 길 */
+const HOOK_L = maze(['......', '.####.', '...G#.', '#####S'], 'up');
+
+/** 조건문 로봇 문제 */
+function ifMaze(grid: RobotGrid, turnWord: '오른쪽' | '왼쪽'): MissionStep {
+  return {
+    kind: 'robot-if',
+    title: '직접 해 봐요: 조건문 로봇',
+    question: '로봇은 깃발에 닿을 때까지 같은 판단을 되풀이해요. 앞이 막혔을 때와 막히지 않았을 때 할 일을 하나씩 골라 실행해요.',
+    grid,
+    blocks: ['forward', 'left', 'right'],
+    hint: `앞이 뚫려 있으면 그냥 가면 돼요. 막혔을 때는 길이 꺾이는 쪽(이 미로는 ${turnWord})으로 돌아요.`,
+    explain: `‘만약 앞이 막혔다면 ${turnWord}으로 돌기, 아니면 앞으로’ — 판단 하나로 꺾인 길을 모두 지나갔어요. 길이 길어져도 프로그램은 그대로예요!`,
+  };
+}
 
 export const CODING_LAB_MISSIONS: MissionDef[] = [
   {
@@ -798,6 +840,211 @@ export const CODING_LAB_MISSIONS: MissionDef[] = [
     ],
     outro: '버그 사냥 성공! 틀린 곳을 찾고, 고치고, 다시 확인하는 디버깅 탐정이 되었어요.',
     reward: { xp: 50, coins: 15 },
+    runner: { type: 'steps' },
+  },
+  {
+    id: 'coding-lab.condition-robot',
+    buildingId: 'coding-lab',
+    grades: [5, 6],
+    title: '조건문 로봇: 만약 ~라면',
+    summary: '‘만약 앞이 막혔다면’처럼 상황을 보고 스스로 판단하는 로봇을 만들어 미로를 빠져나가요.',
+    aiKind: 'rule-sim',
+    minutes: 10,
+    goals: [
+      '조건문(만약 ~라면, 아니면)이 무엇인지 알아요.',
+      '상황에 따라 다르게 움직이는 프로그램을 만들어요.',
+      '반복과 조건을 함께 써서 긴 미로도 짧은 코드로 해결해요.',
+    ],
+    steps: [
+      {
+        kind: 'explain',
+        title: '판단하는 로봇',
+        body: [
+          '지금까지 로봇은 정해 준 명령을 순서대로만 했어요. 그래서 길이 바뀌면 프로그램을 처음부터 다시 써야 했어요.',
+          '‘만약 ~라면 ~하고, 아니면 ~한다’처럼 상황을 보고 할 일을 고르게 하는 명령을 ‘조건문’이라고 해요. 엔트리·스크래치의 ‘만약 ~라면’ 블록이 바로 조건문이에요.',
+          '이번 로봇은 한 칸 움직일 때마다 앞을 살펴요. ‘앞이 막혔나요?’라는 질문의 답(예/아니오)에 따라 할 일을 골라요.',
+        ],
+        visual: {
+          kind: 'card',
+          title: '조건문 모양',
+          lines: [
+            { text: '🔁 깃발에 닿을 때까지 반복하기' },
+            { text: '◇ 만약 앞이 막혔다면', indent: 1 },
+            { text: '→ (막혔을 때 할 일)', indent: 2 },
+            { text: '◇ 아니면', indent: 1 },
+            { text: '→ (막히지 않았을 때 할 일)', indent: 2 },
+          ],
+        },
+      },
+      {
+        kind: 'random',
+        variants: [
+          [
+            {
+              kind: 'choice',
+              title: '생활 속 조건문',
+              question: '다음 중 조건문으로 표현하기 가장 알맞은 것은 무엇일까요?',
+              options: [
+                { text: '만약 신호등이 초록불이라면 건너고, 아니면 기다린다.', correct: true },
+                { text: '아침 8시에 학교에 간다.', feedback: '상황을 보고 고르는 부분이 없어요. 늘 똑같이 하는 순서예요.' },
+                { text: '줄넘기를 10번 한다.', feedback: '같은 일을 되풀이하는 반복이에요.' },
+              ],
+              explain: '맞아요! 신호등 색(상황)에 따라 할 일이 달라져요. 이것이 조건문이에요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '생활 속 조건문',
+              question: '자동문은 어떤 조건문으로 움직일까요?',
+              options: [
+                { text: '만약 앞에 사람이 있다면 문을 열고, 아니면 문을 닫는다.', correct: true },
+                { text: '문을 10번 열고 닫는다.', feedback: '그러면 사람이 없어도 열리고 닫혀요. 상황을 살피지 않아요.' },
+                { text: '하루 종일 문을 연다.', feedback: '그러면 겨울에 너무 추워요. 사람이 있을 때만 열어야 해요.' },
+              ],
+              explain: '맞아요! 자동문은 센서로 사람을 살피고, 그 결과에 따라 열거나 닫아요. 우리 주변 기계에는 조건문이 아주 많아요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '생활 속 조건문',
+              question: '게임에서 캐릭터가 동전에 닿으면 점수가 올라가요. 이것을 조건문으로 쓰면?',
+              options: [
+                { text: '만약 동전에 닿았다면 점수를 1 올린다.', correct: true },
+                { text: '점수를 계속 1씩 올린다.', feedback: '그러면 동전을 먹지 않아도 점수가 올라가요.' },
+                { text: '동전을 10개 만든다.', feedback: '동전을 만드는 것과 점수를 올리는 것은 다른 일이에요.' },
+              ],
+              explain: '맞아요! 게임은 ‘만약 ~에 닿았다면’ 같은 조건문으로 가득해요. 엔트리에서도 이 블록을 자주 써요.',
+            },
+          ],
+        ],
+      },
+      {
+        kind: 'random',
+        variants: [
+          [
+            {
+              kind: 'choice',
+              title: '로봇의 다음 행동',
+              question: '로봇 앞에 바위가 있어요. 이 프로그램이라면 로봇은 다음에 무엇을 할까요?',
+              visual: {
+                kind: 'card',
+                title: '로봇의 프로그램',
+                lines: [
+                  { text: '◇ 만약 앞이 막혔다면' },
+                  { text: '→ ↱ 오른쪽으로 돌기', indent: 1 },
+                  { text: '◇ 아니면' },
+                  { text: '→ ▶ 앞으로', indent: 1 },
+                ],
+              },
+              options: [
+                { text: '오른쪽으로 돌아요.', correct: true },
+                { text: '앞으로 가요.', feedback: '앞이 막혔으니 ‘만약’ 쪽 명령을 해요.' },
+                { text: '아무것도 안 해요.', feedback: '조건문은 예일 때도, 아니오일 때도 할 일이 정해져 있어요.' },
+              ],
+              explain: '맞아요! ‘앞이 막혔나요?’의 답이 ‘예’라서 ‘만약’ 쪽 명령(오른쪽으로 돌기)을 해요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '로봇의 다음 행동',
+              question: '로봇 앞이 뻥 뚫려 있어요. 이 프로그램이라면 로봇은 다음에 무엇을 할까요?',
+              visual: {
+                kind: 'card',
+                title: '로봇의 프로그램',
+                lines: [
+                  { text: '◇ 만약 앞이 막혔다면' },
+                  { text: '→ ↰ 왼쪽으로 돌기', indent: 1 },
+                  { text: '◇ 아니면' },
+                  { text: '→ ▶ 앞으로', indent: 1 },
+                ],
+              },
+              options: [
+                { text: '앞으로 가요.', correct: true },
+                { text: '왼쪽으로 돌아요.', feedback: '앞이 막히지 않았으니 ‘아니면’ 쪽 명령을 해요.' },
+                { text: '오른쪽으로 돌아요.', feedback: '이 프로그램에는 오른쪽으로 도는 명령이 없어요.' },
+              ],
+              explain: '맞아요! 답이 ‘아니오’라서 ‘아니면’ 쪽 명령(앞으로)을 해요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '로봇의 다음 행동',
+              question: '이 프로그램으로 움직이는 로봇이 벽 앞에 섰어요. 왜 계속 제자리에서 빙글빙글 돌까요?',
+              visual: {
+                kind: 'card',
+                title: '로봇의 프로그램',
+                lines: [
+                  { text: '◇ 만약 앞이 막혔다면' },
+                  { text: '→ ▶ 앞으로', indent: 1 },
+                  { text: '◇ 아니면' },
+                  { text: '→ ↱ 오른쪽으로 돌기', indent: 1 },
+                ],
+              },
+              options: [
+                { text: '‘만약’과 ‘아니면’의 명령이 서로 바뀌었어요.', correct: true },
+                { text: '반복을 너무 많이 해서요.', feedback: '반복은 문제가 아니에요. 막혔을 때 무엇을 하는지 보세요.' },
+                { text: '로봇이 고장 났어요.', feedback: '로봇은 프로그램대로 움직였어요. 조건마다 고른 명령을 살펴봐요.' },
+              ],
+              explain: '맞아요! 앞이 뚫려 있을 때 돌고, 막혔을 때 앞으로 가려 하니 엉뚱해요. 조건과 명령의 짝이 맞아야 해요.',
+            },
+          ],
+        ],
+      },
+      {
+        kind: 'random',
+        variants: [[ifMaze(SPIRAL_R, '오른쪽')], [ifMaze(SPIRAL_L, '왼쪽')], [ifMaze(HOOK_R, '오른쪽')], [ifMaze(HOOK_L, '왼쪽')]],
+      },
+      {
+        kind: 'random',
+        variants: [
+          [
+            {
+              kind: 'choice',
+              title: '조건문의 힘',
+              question: '미로 길이가 두 배로 길어졌어요. 조건문 프로그램은 어떻게 바꿔야 할까요?',
+              options: [
+                { text: '꺾이는 방향이 같다면 그대로 써도 돼요.', correct: true },
+                { text: '명령 블록을 두 배로 늘려야 해요.', feedback: '로봇이 매번 앞을 살피고 판단하니까 길이가 달라져도 괜찮아요.' },
+                { text: '처음부터 완전히 다시 써야 해요.', feedback: '순서만 적은 프로그램이라면 그렇지만, 조건문 프로그램은 상황을 보고 판단해요.' },
+              ],
+              explain: '맞아요! 조건문은 정해진 길이 아니라 ‘상황에 따른 규칙’을 적기 때문에 다른 길에서도 쓸 수 있어요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '조건문의 힘',
+              question: '로봇 청소기가 벽에 부딪히지 않고 방을 돌아다녀요. 어떤 프로그램이 들어 있을까요?',
+              options: [
+                { text: '만약 앞에 장애물이 있다면 방향을 바꾸고, 아니면 앞으로 간다.', correct: true },
+                { text: '앞으로 100칸 간다.', feedback: '그러면 벽에 쿵 부딪혀요.' },
+                { text: '오른쪽으로만 계속 돈다.', feedback: '그러면 제자리에서 맴돌아요.' },
+              ],
+              explain: '맞아요! 로봇 청소기는 센서로 앞을 살피고 조건문으로 판단해요. 오늘 만든 로봇과 같은 원리예요.',
+            },
+          ],
+          [
+            {
+              kind: 'choice',
+              title: '조건문의 힘',
+              question: '반복과 조건문을 함께 쓰면 좋은 점은 무엇일까요?',
+              options: [
+                { text: '매번 상황을 살피며 되풀이하니까, 처음 보는 길도 해결할 수 있어요.', correct: true },
+                { text: '로봇이 더 빨리 달려요.', feedback: '빠르기는 그대로예요. 달라지는 것은 판단하는 힘이에요.' },
+                { text: '블록을 하나도 안 써도 돼요.', feedback: '블록은 필요해요. 대신 적은 블록으로 많은 일을 해요.' },
+              ],
+              explain: '맞아요! 반복은 ‘되풀이’, 조건문은 ‘판단’이에요. 둘을 함께 쓰면 똑똑한 프로그램이 돼요.',
+            },
+          ],
+        ],
+      },
+    ],
+    outro: '판단하는 로봇 완성! 이제 ‘만약 ~라면’으로 상황에 맞게 움직이는 프로그램을 만들 수 있어요.',
+    reward: { xp: 60, coins: 20 },
     runner: { type: 'steps' },
   },
 ];
