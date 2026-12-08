@@ -340,6 +340,13 @@ export type MissionStep =
       explain: string;
     };
 
+/**
+ * 미션에 쓰는 단계: 보통 단계이거나, 여러 묶음 중 하나를 그때그때 뽑는 'random' 단계.
+ * random: 미션을 시작할 때마다 variants 중 한 묶음(단계 1개 이상)을 골라 그 자리에 넣는다.
+ * 다시 해도 같은 문제만 나오지 않게 한다. 묶음 안에 random 을 또 넣을 수는 없다.
+ */
+export type MissionStepDef = MissionStep | { kind: 'random'; variants: MissionStep[][] };
+
 export interface MissionDef {
   id: string;
   buildingId: string;
@@ -353,8 +360,8 @@ export interface MissionDef {
   minutes: number;
   /** 시작 안내: 이 미션에서 배우는 것 (2~3개) */
   goals: string[];
-  /** 진행 단계. runner 가 steps 일 때 쓴다 */
-  steps: MissionStep[];
+  /** 진행 단계. runner 가 steps 일 때 쓴다 (random 단계는 시작할 때 하나로 정해진다) */
+  steps: MissionStepDef[];
   /** 완료 화면의 마무리 한마디 */
   outro: string;
   reward: MissionReward;

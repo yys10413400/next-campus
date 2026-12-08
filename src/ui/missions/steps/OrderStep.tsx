@@ -1,26 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { MissionStep } from '../../../core/types';
+import { shuffle } from '../rollSteps';
 
 type Step = Extract<MissionStep, { kind: 'order' }>;
 
-/** 정답 순서와 다르게 섞는다 (매번 같은 결과 — 수업에서 화면이 같게). */
-function shuffled(n: number, seed: string): number[] {
-  let h = 0;
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const a = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    h = (h * 1103515245 + 12345) >>> 0;
-    const j = h % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  if (a.every((v, i) => v === i)) a.reverse();
+/** 정답 순서와 다르게 섞는다 (할 때마다 다른 순서). */
+function shuffled(n: number): number[] {
+  const idx = Array.from({ length: n }, (_, i) => i);
+  const a = shuffle(idx);
+  if (n > 1 && a.every((v, i) => v === i)) a.reverse();
   return a;
 }
 
 /** 순서 맞추기: 보기를 눌러 차례대로 칸에 놓는다 (끌어 놓기 대신 누르기 — 태블릿에서도 쉽게). */
 export default function OrderStep({ step, onSolved }: { step: Step; onSolved: () => void }) {
   const n = step.items.length;
-  const pool = useMemo(() => shuffled(n, step.question), [n, step.question]);
+  const [pool] = useState(() => shuffled(n));
   const [slots, setSlots] = useState<(number | null)[]>(() => Array(n).fill(null));
   const [checked, setChecked] = useState(false);
   const [tries, setTries] = useState(0);

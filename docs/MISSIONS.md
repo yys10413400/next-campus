@@ -52,6 +52,12 @@
 | `prompt-build` | 기본 부탁에 조건 카드를 골라 붙여 AI 에게 보내고, 미리 써 둔 답이 어떻게 달라지는지 봄 (규칙 기반). 목표에 필요한 카드만 모두 넣으면 통과 | `question`, `goal`, `base`, `cards[{ id, text, need?, tip? }]`, `answers[{ cards, text }]`, `explain` |
 | `train-ai` | 예시에 이름표를 붙여(바구니에 넣어) AI 학습 → 처음 보는 시험 예시로 확인. 시험을 모두 맞히면 통과 | `question`, `labels`, `features`, `given`, `pool`, `minSorted`, `test`, `hint`, `explain` |
 
+| `random` | **다시 할 때마다 다른 문제.** 미션을 시작할 때 `variants` 중 한 묶음을 뽑아 그 자리에 넣는다. 묶음에는 단계를 여러 개 넣을 수 있다 (예: 계단 설명 + 같은 계단 풀기). 묶음 안에 `random` 을 또 넣지는 않는다 | `variants`(단계 배열의 배열) |
+
+- `choice` 보기와 `order` 보기는 할 때마다 순서가 섞인다 (정답 자리를 외우지 않게). 그래서 보기 글에 "위의 보기", "첫 번째 것" 같은 자리 말을 쓰지 않는다.
+- 문제 묶음은 한 자리에 **3개 이상** 두는 것을 권한다. 묶음끼리 단계 수가 달라도 된다 (진행 칸 수는 시작할 때 정해진다).
+- 처리: `ui/missions/rollSteps.ts`.
+
 `visual`(단계 옆 그림): `robot-grid`(로봇 격자) · `news`(지어낸 기사 카드: 출처·날짜·제목·본문) · `message`(단톡방 메시지) · `ai-chat`(AI 챗봇과 나눈 지어낸 대화: `ask` → `answer`, `note?`).
 
 ### 로봇 격자 (`RobotGrid`)
@@ -60,6 +66,7 @@
 - 성공 = 모든 명령을 마쳤을 때 깃발 칸에 있음. 막힌 칸으로 가면 그 자리에서 멈춤, 깃발을 지나치면 "지나쳤어요".
 - 규칙은 `ui/missions/robotSim.ts` (화면과 분리된 순수 계산).
 - 정답이 하나로 정해지게 바위를 놓고, `maxBody`(반복 상자 칸 수)를 정답 묶음 길이에 맞춘다.
+- 새 격자를 넣으면 `runLoop` 로 모든 묶음·횟수를 돌려 정답이 실제로 있는지 확인한다 (반복 상자 앞뒤를 돌린 묶음도 정답이 될 수 있다 — 괜찮다).
 
 ### AI 가르치기 (`train-ai`)
 - 예시(`AiSample`) = `{ id, name, look: { shape: 'round' | 'long' | 'bunch', color }, f: 특징 값[], label }`. 그림은 `look` 으로 그린다 (이미지 파일 없음, `ui/missions/SampleIcon.tsx`).

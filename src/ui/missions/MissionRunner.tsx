@@ -10,6 +10,7 @@ import RobotLoopStep from './steps/RobotLoopStep';
 import TrainAiStep from './steps/TrainAiStep';
 import PromptBuildStep from './steps/PromptBuildStep';
 import RewardReveal from './RewardReveal';
+import { rollSteps } from './rollSteps';
 
 interface Props {
   mission: MissionDef;
@@ -31,7 +32,9 @@ export default function MissionRunner({ mission, alreadyDone, onStart, onComplet
   const [phase, setPhase] = useState<Phase>({ kind: 'intro' });
   const [solved, setSolved] = useState(false);
   const [confirmQuit, setConfirmQuit] = useState(false);
-  const total = mission.steps.length;
+  // 이번 판의 단계 (random 단계를 뽑고 보기를 섞은 결과). 시작할 때마다 새로 뽑는다.
+  const [steps, setSteps] = useState<MissionStep[]>(() => rollSteps(mission.steps));
+  const total = steps.length;
   const mainBtn = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -57,7 +60,9 @@ export default function MissionRunner({ mission, alreadyDone, onStart, onComplet
 
   const begin = () => {
     onStart();
-    setSolved(mission.steps[0]?.kind === 'explain');
+    const rolled = rollSteps(mission.steps);
+    setSteps(rolled);
+    setSolved(rolled[0]?.kind === 'explain');
     setPhase({ kind: 'step', index: 0 });
   };
 
@@ -68,11 +73,11 @@ export default function MissionRunner({ mission, alreadyDone, onStart, onComplet
       setPhase({ kind: 'done', result: onComplete() });
       return;
     }
-    setSolved(mission.steps[n].kind === 'explain');
+    setSolved(steps[n].kind === 'explain');
     setPhase({ kind: 'step', index: n });
   };
 
-  const step = phase.kind === 'step' ? mission.steps[phase.index] : null;
+  const step = phase.kind === 'step' ? steps[phase.index] : null;
 
   return (
     <div className="runner-backdrop">
@@ -86,7 +91,7 @@ export default function MissionRunner({ mission, alreadyDone, onStart, onComplet
           </div>
           {phase.kind === 'step' && (
             <div className="runner-progress" aria-label={`${total}단계 중 ${phase.index + 1}단계`}>
-              {mission.steps.map((_, i) => (
+              {steps.map((_, i) => (
                 <i key={i} className={i < phase.index ? 'done' : i === phase.index ? 'now' : ''} />
               ))}
               <span>
