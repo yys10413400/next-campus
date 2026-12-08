@@ -8,6 +8,7 @@ import { bus, touchInput, type InteractTarget } from '../../core/events';
 import type { AvatarDef, Direction, ObstacleDef, Rect, Vec2 } from '../../core/types';
 import { ensurePlaceholderTextures } from '../placeholders';
 import { PROP_ART } from '../../config/props';
+import { Ambience } from '../systems/ambience';
 import { animKey, registerCharacterAnims } from '../systems/characterAnims';
 import { canUseTiledGround, drawTiledGround } from '../systems/groundRenderer';
 import { resolveMovement } from '../systems/movement';
@@ -26,6 +27,10 @@ interface Interactable {
 /** 깊이(앞뒤) 규칙: 땅 < 그림자/바닥표시 < [발 y좌표 순서의 모든 세워진 물체] */
 const DEPTH_GROUND = -100000;
 const DEPTH_GROUND_DECAL = -90000;
+/** 길게 누운 그림자: 바닥 위, 발밑 그림자보다 아래 */
+const DEPTH_CAST_SHADOW = -95000;
+/** 구름 그림자: 모든 건물·캐릭터 위 */
+const DEPTH_CLOUD = 900000;
 
 export class CampusScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
@@ -36,6 +41,7 @@ export class CampusScene extends Phaser.Scene {
   private interactKeys: Phaser.Input.Keyboard.Key[] = [];
   private locked = false;
   private interactables: Interactable[] = [];
+  private ambience!: Ambience;
   private currentTarget: InteractTarget | null = null;
   private highlight!: Phaser.GameObjects.Ellipse;
   private lastSentPos = { x: 0, y: 0 };
@@ -82,6 +88,8 @@ export class CampusScene extends Phaser.Scene {
     } else {
       this.add.image(0, 0, map.background.textureKey).setOrigin(0, 0).setDisplaySize(map.width, map.height).setDepth(DEPTH_GROUND);
     }
+
+    this.ambience = new Ambience(this, map, DEPTH_CAST_SHADOW, DEPTH_CLOUD);
 
     const blockers: Phaser.GameObjects.Zone[] = [];
     const addBlocker = (anchor: Vec2, r: Rect) => {
@@ -131,6 +139,7 @@ export class CampusScene extends Phaser.Scene {
           .setDepth(b.anchor.y + 1);
       }
       addBlocker(b.anchor, b.collision);
+      if (hasArt.has(b.id)) this.ambience.addBuilding(b);
       const ep = { x: b.anchor.x + b.entrance.x, y: b.anchor.y + b.entrance.y };
       this.add.rectangle(ep.x, ep.y + 8, 64, 14, 0x17324d, 0.25).setDepth(DEPTH_GROUND_DECAL);
       this.interactables.push({ target: { kind: 'building', id: b.id, label: b.name }, point: ep, radius: b.entrance.radius });
@@ -138,6 +147,7 @@ export class CampusScene extends Phaser.Scene {
 
     // 소품·장애물
     for (const o of map.obstacles) this.placeObstacle(o, addBlocker);
+    this.ambience.addClouds();
 
     // NPC
     for (const npc of map.npcs) {
@@ -230,7 +240,8 @@ export class CampusScene extends Phaser.Scene {
     const shadow = (w: number) => this.add.ellipse(o.anchor.x, o.anchor.y, w, 12, 0x1b2a38, 0.18).setDepth(DEPTH_GROUND_DECAL);
     const put = (art: (typeof PROP_ART)[keyof typeof PROP_ART]) => {
       if (art.shadowWidth > 0) shadow(art.shadowWidth);
-      this.add.image(o.anchor.x, o.anchor.y, art.textureKey).setOrigin(0.5, 1).setDisplaySize(art.width, art.height).setDepth(o.anchor.y);
+      const img = this.add.image(o.anchor.x, o.anchor.y, art.textureKey).setOrigin(0.5, 1).setDisplaySize(art.width, art.height).setDepth(o.anchor.y);
+      this.ambience.addProp(o.kind, img);
     };
     switch (o.kind) {
       case 'tree':
@@ -322,8 +333,9 @@ export class CampusScene extends Phaser.Scene {
     this.player.play(animKey(this.avatar.sprite.textureKey, 'idle', this.facing), true);
   }
 
-  update(_time: number, delta: number) {
+  update(time: number, delta: number) {
     if (!this.player) return;
+    this.ambience.update(time, delta, this.player);
     let ix = 0;
     let iy = 0;
     if (!this.locked) {

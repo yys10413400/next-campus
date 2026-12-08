@@ -44,7 +44,7 @@ src/
   game/
     createGame.ts            Phaser 설정 (AUTO 렌더러, 화면 픽셀 밀도 렌더링, Arcade 물리)
     scenes/CampusScene.ts    캠퍼스 씬: 배치·이동·충돌·카메라·상호작용 감지
-    systems/                 이동 계산, 애니메이션 등록, 바닥 재질 타일 그리기(groundRenderer)
+    systems/                 이동 계산, 애니메이션 등록, 바닥 재질 타일 그리기(groundRenderer), 입체감 효과(ambience: 그림자·나무 흔들림·구름 그림자)
     placeholders/            최종 그래픽이 없을 때 쓰는 임시 도형 그리기
   ui/
     screens/                 Title, StudentSetup, Campus, BuildingInterior, Teacher
