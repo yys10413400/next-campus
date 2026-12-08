@@ -86,8 +86,9 @@
 ### 그 밖의 배치 [현재 구현]
 | 대상 | 위치 / 크기 |
 |---|---|
-| 광장 대형 전광판 | 기준점 (1200, 820), 임시 이미지 300×190, 충돌 260×22 |
-| 안내원 NPC | (1080, 990) |
+| 광장 대형 전광판 | 기준점 (1200, 820), 표시 300×197 (`assets/props/screen.png`, 화면 가운데 높이 `textCenterY` 68 에 게임이 글자를 씀), 충돌 260×22 |
+| 안내원 NPC | (1080, 990), 시트 `assets/npcs/guide.png` (아바타와 같은 960×640 규격, 정면만) |
+| 연못 | 바닥 그림 `assets/maps/decals/pond.png` (바로 위에서 본 돌 테두리 연못) 을 (1236, 1170) 208×128 로 깖. 충돌은 `pond` 장애물 |
 | 시작 위치 | (1200, 1000) |
 | 중앙 광장 바닥 | (930, 760) 부터 540×380 |
 | 연못 | (1250, 1220) 부터 180×110 (통과 불가) |
@@ -197,7 +198,8 @@
 | 건물 내부 | WebP 또는 JPG | `public/assets/buildings/interiors/ai-lab.webp` |
 | 캐릭터 시트 | PNG-24 투명 | `public/assets/characters/avatar-01.png` |
 | NPC 시트 | PNG-24 투명 | `public/assets/npcs/guide.png` |
-| 소품 | PNG-24 투명 | `public/assets/maps/props/tree-01.png`, `bench-01.png`, `planter-01.png`, `plaza-screen.png` |
+| 소품 | PNG-24 투명 | `public/assets/props/tree.png`, `bench.png`, `lamp.png`, `planter.png`, `screen.png` |
+| 바닥 그림 (연못 등) | PNG-24 투명 | `public/assets/maps/decals/pond.png` — 바로 위에서 본 그림, `config/map.ts` 의 `decals` |
 | UI·배지·아이템 | PNG 투명 (또는 SVG) | `public/assets/ui/icon-coin.png`, `badges/…`, `items/…` |
 
 규칙
@@ -255,7 +257,7 @@ footBody: { width: 24, height: 12 },
 이미지를 불러오지 못하면 콘솔 경고 후 임시 도형으로 대체되므로 게임이 멈추지 않습니다.
 
 ### 아직 코드 수정이 필요함
-- 나무·벤치·화단·전광판 이미지 (현재 `src/game/placeholders/index.ts` 의 `PROP_TEXTURES` 로 임시만 그림, 이미지 불러오기 경로 없음)
+- ~~나무·벤치·화단·전광판 이미지~~ → 적용 (`config/props.ts` 의 `PROP_ART`)
 - 건물 내부 배경 이미지
 - UI 아이콘·타이틀 로고 (현재 코드 속 SVG·CSS)
 - 오른쪽 방향 좌우반전

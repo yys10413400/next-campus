@@ -138,6 +138,16 @@ export interface GroundRect extends Rect {
   kind: 'road' | 'walkway' | 'plaza' | 'lawn' | 'water';
 }
 
+/**
+ * 바닥에 한 장으로 까는 그림 (연못·분수대 바닥 등). 바로 위에서 본 그림을 rect 크기로 늘려 그린다.
+ * 바닥 재질 위, 그림자 아래에 그려지고 바닥 원근도 함께 받는다. 이미지가 없으면 그리지 않는다.
+ */
+export interface GroundDecal extends Rect {
+  id: string;
+  textureKey: string;
+  src: string;
+}
+
 /** 바닥 재질 종류. lawn 영역은 grass 재질로 그린다. edge = 도로·광장·연못 가장자리 연석 띠 */
 export type SurfaceKind = 'grass' | 'road' | 'walkway' | 'plaza' | 'water' | 'edge';
 
@@ -183,6 +193,8 @@ export interface MapDef {
   ground: GroundRect[];
   /** 바닥 재질 타일 설정. 모든 재질 이미지가 있으면 background 대신 이것으로 바닥을 그린다 */
   groundStyle: GroundStyle;
+  /** 바닥에 한 장으로 까는 그림 */
+  decals: GroundDecal[];
   obstacles: ObstacleDef[];
   buildingIds: string[];
   npcs: NpcDef[];

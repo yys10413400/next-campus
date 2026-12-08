@@ -75,6 +75,7 @@ export class CampusScene extends Phaser.Scene {
     for (const s of Object.values(CAMPUS_MAP.groundStyle.surfaces)) if (s.src) this.load.image(s.textureKey, s.src);
     for (const b of BUILDINGS) if (b.visual.src) this.load.image(b.visual.textureKey, b.visual.src);
     for (const p of Object.values(PROP_ART)) if (p.src) this.load.image(p.textureKey, p.src);
+    for (const d of CAMPUS_MAP.decals) this.load.image(d.textureKey, d.src);
     for (const s of [...AVATARS.map((a) => a.sprite), NPC_SPRITE.sprite]) {
       if (s.src) this.load.spritesheet(s.textureKey, s.src, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
     }
@@ -96,6 +97,10 @@ export class CampusScene extends Phaser.Scene {
       drawTiledGround(this, map, map.buildingIds.map((id) => BUILDINGS.find((b) => b.id === id)).filter((b) => !!b), DEPTH_GROUND);
     } else {
       this.add.image(0, 0, map.background.textureKey).setOrigin(0, 0).setDisplaySize(map.width, map.height).setDepth(DEPTH_GROUND);
+    }
+    // 바닥 재질·연석보다 위, 그림자보다 아래
+    for (const d of map.decals) {
+      if (this.textures.exists(d.textureKey)) this.add.image(d.x, d.y, d.textureKey).setOrigin(0, 0).setDisplaySize(d.width, d.height).setDepth(DEPTH_CAST_SHADOW - 1);
     }
 
     this.ambience = new Ambience(this, map, DEPTH_CAST_SHADOW, DEPTH_CLOUD);
@@ -275,17 +280,18 @@ export class CampusScene extends Phaser.Scene {
         const h = PROP_ART.screen.height;
         const messages = ['NEXT CAMPUS', '오늘도 새로운 걸 만들어 봐요', '건물 입구에서 E 키 또는 들어가기 버튼', '캠퍼스 v0.1 프로토타입'];
         const t = this.add
-          .text(o.anchor.x, o.anchor.y - h + 70, messages[0], {
+          .text(o.anchor.x, o.anchor.y - h + (PROP_ART.screen.textCenterY ?? 70), messages[0], {
             fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
             fontSize: '22px',
             resolution: this.renderScale,
             fontStyle: 'bold',
             color: '#e8fbf8',
             align: 'center',
-            wordWrap: { width: 250 },
+            wordWrap: { width: 260 },
           })
           .setOrigin(0.5, 0.5)
-          .setDepth(o.anchor.y + 1);
+          .setDepth(o.anchor.y + 1)
+          .setData(PROJ_ANCHOR, o.anchor);
         let i = 0;
         this.time.addEvent({
           delay: 4000,

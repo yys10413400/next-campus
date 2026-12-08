@@ -39,8 +39,8 @@ const ground: GroundRect[] = [
   { kind: 'plaza', x: 1400, y: 1550, width: 140, height: 60 },
   { kind: 'plaza', x: 1750, y: 1560, width: 420, height: 14 }, // 크리에이터 마켓
   { kind: 'plaza', x: 1891, y: 1550, width: 140, height: 60 },
-  // 연못
-  { kind: 'water', x: 1250, y: 1180, width: 180, height: 110 },
+  // 연못 (연못 그림 decals.pond 의 돌 테두리 안쪽에 숨는 크기 — 그림이 없을 때만 보임)
+  { kind: 'water', x: 1272, y: 1194, width: 136, height: 80 },
 ];
 
 /**
@@ -92,7 +92,7 @@ const planter = (id: string, x: number, y: number): ObstacleDef => ({
   id,
   kind: 'planter',
   anchor: { x, y },
-  collision: { x: -40, y: -30, width: 80, height: 32 },
+  collision: { x: -42, y: -18, width: 84, height: 20 },
 });
 
 const lamp = (id: string, x: number, y: number): ObstacleDef => ({
@@ -134,6 +134,8 @@ export const CAMPUS_MAP: MapDef = {
   ground,
   groundStyle,
   obstacles,
+  // 연못 그림 (바로 위에서 본 돌 테두리 연못). 아래 water 영역보다 조금 크게 덮는다
+  decals: [{ id: 'pond', textureKey: 'decal-pond', src: 'assets/maps/decals/pond.png', x: 1236, y: 1170, width: 208, height: 128 }],
   buildingIds: BUILDINGS.map((b) => b.id),
   npcs: [
     {
