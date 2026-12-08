@@ -55,12 +55,11 @@ export function drawTiledGround(scene: Phaser.Scene, map: MapDef, buildings: Bui
   const rects: Layered[] = map.ground
     .filter((g) => g.kind !== 'lawn')
     .map((g, i) => ({ ...g, layer: i + 1 }));
-  if (style.buildingApron) {
-    const a = style.buildingApron;
-    const top = rects.length + 1;
-    for (const b of buildings) {
-      rects.push({ kind: 'walkway', layer: top, x: b.anchor.x + b.entrance.x + a.x, y: b.anchor.y + a.y, width: a.width, height: a.height });
-    }
+  const top = rects.length + 1;
+  for (const b of buildings) {
+    const a = b.apron === undefined ? style.buildingApron : b.apron;
+    if (!a) continue;
+    rects.push({ kind: 'walkway', layer: top, x: b.anchor.x + b.entrance.x + a.x, y: b.anchor.y + a.y, width: a.width, height: a.height });
   }
   for (const r of rects) tiled(scene, map, surfaceOf(r.kind), r, baseDepth + r.layer);
 

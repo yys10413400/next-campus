@@ -20,6 +20,9 @@ const ground: GroundRect[] = [
   { kind: 'walkway', x: 150, y: 905, width: W - 300, height: 50 },
   // 중앙 광장
   { kind: 'plaza', x: 930, y: 760, width: 540, height: 380 },
+  // AI 연구소 앞마당 (시안): 화단 앞 판석 띠 + 문 앞에서 큰길까지 넓은 판석 길
+  { kind: 'plaza', x: 150, y: 540, width: 500, height: 14 },
+  { kind: 'plaza', x: 275, y: 530, width: 250, height: 120 },
   // 연못
   { kind: 'water', x: 1250, y: 1220, width: 180, height: 110 },
 ];
@@ -73,7 +76,19 @@ const planter = (id: string, x: number, y: number): ObstacleDef => ({
   collision: { x: -40, y: -30, width: 80, height: 32 },
 });
 
+const lamp = (id: string, x: number, y: number): ObstacleDef => ({
+  id,
+  kind: 'lamp',
+  anchor: { x, y },
+  collision: { x: -6, y: -6, width: 12, height: 8 },
+});
+
 const obstacles: ObstacleDef[] = [
+  // AI 연구소 앞마당: 판석 길 양옆 잔디에 정원등과 벤치 (시안)
+  lamp('lamp-ai-1', 256, 604),
+  lamp('lamp-ai-2', 544, 604),
+  bench('bench-ai-1', 198, 606),
+  bench('bench-ai-2', 602, 606),
   // 광장 대형 디지털 전광판
   { id: 'plaza-screen', kind: 'screen', anchor: { x: 1200, y: 820 }, collision: { x: -130, y: -20, width: 260, height: 22 } },
   bench('bench-1', 1010, 1060),

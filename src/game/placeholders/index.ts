@@ -3,17 +3,10 @@ import { AVATARS } from '../../config/characters';
 import { BUILDINGS } from '../../config/buildings';
 import { CAMPUS_MAP } from '../../config/map';
 import { NPC_SPRITE } from '../../config/npcs';
+import { PROP_ART } from '../../config/props';
 import type { CharacterSpriteSpec } from '../../core/types';
 import { paintCharacterSheet, sheetSize, type CharacterColors } from './paintCharacter';
-import { paintBench, paintBuilding, paintBuildingApron, paintGround, paintPlanter, paintScreen, paintTree } from './paintScenery';
-
-/** 임시 소품 텍스처 크기 (최종 이미지 도입 시 config/assets 로 이동 예정) */
-export const PROP_TEXTURES = {
-  tree: { key: 'prop-tree', width: 64, height: 100 },
-  bench: { key: 'prop-bench', width: 80, height: 34 },
-  planter: { key: 'prop-planter', width: 90, height: 46 },
-  screen: { key: 'prop-screen', width: 300, height: 190 },
-} as const;
+import { paintBench, paintBuilding, paintBuildingApron, paintGround, paintLamp, paintPlanter, paintScreen, paintTree } from './paintScenery';
 
 function canvasTexture(scene: Phaser.Scene, key: string, w: number, h: number, paint: (ctx: CanvasRenderingContext2D) => void) {
   if (scene.textures.exists(key)) return;
@@ -46,7 +39,7 @@ export function ensurePlaceholderTextures(scene: Phaser.Scene, needGround = true
   if (needGround) {
     canvasTexture(scene, CAMPUS_MAP.background.textureKey, CAMPUS_MAP.width, CAMPUS_MAP.height, (ctx) => {
       paintGround(ctx, CAMPUS_MAP);
-      BUILDINGS.forEach((b) => paintBuildingApron(ctx, b, CAMPUS_MAP.groundStyle.buildingApron));
+      BUILDINGS.forEach((b) => paintBuildingApron(ctx, b, b.apron === undefined ? CAMPUS_MAP.groundStyle.buildingApron : b.apron));
     });
   }
   for (const b of BUILDINGS) {
@@ -55,9 +48,10 @@ export function ensurePlaceholderTextures(scene: Phaser.Scene, needGround = true
   for (const a of AVATARS) ensureCharacterTexture(scene, a.sprite, a.placeholderColors);
   ensureCharacterTexture(scene, NPC_SPRITE.sprite, NPC_SPRITE.colors);
 
-  const p = PROP_TEXTURES;
-  canvasTexture(scene, p.tree.key, p.tree.width, p.tree.height, (ctx) => paintTree(ctx, p.tree.width, p.tree.height));
-  canvasTexture(scene, p.bench.key, p.bench.width, p.bench.height, (ctx) => paintBench(ctx, p.bench.width, p.bench.height));
-  canvasTexture(scene, p.planter.key, p.planter.width, p.planter.height, (ctx) => paintPlanter(ctx, p.planter.width, p.planter.height));
-  canvasTexture(scene, p.screen.key, p.screen.width, p.screen.height, (ctx) => paintScreen(ctx, p.screen.width, p.screen.height));
+  // 소품: 그림 파일이 없으면 config/props.ts 의 표시 크기로 임시 도형을 그린다
+  const painters = { tree: paintTree, bench: paintBench, lamp: paintLamp, planter: paintPlanter, screen: paintScreen };
+  for (const [kind, art] of Object.entries(PROP_ART)) {
+    const paint = painters[kind as keyof typeof painters];
+    canvasTexture(scene, art.textureKey, art.width, art.height, (ctx) => paint(ctx, art.width, art.height));
+  }
 }

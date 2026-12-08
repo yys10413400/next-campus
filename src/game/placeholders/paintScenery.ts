@@ -208,6 +208,13 @@ export function paintBench(ctx: CanvasRenderingContext2D, w: number, h: number) 
   ctx.fillRect(0, h - 30, w, 8);
 }
 
+export function paintLamp(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = '#4a525a';
+  ctx.fillRect(w / 2 - 3, 10, 6, h - 10);
+  ctx.fillStyle = '#fff6d8';
+  ctx.fillRect(w / 2 - 5, 0, 10, 14);
+}
+
 export function paintPlanter(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fillStyle = '#d4d9dd';
   ctx.fillRect(0, h - 22, w, 22);

@@ -6,7 +6,8 @@ import { CAMPUS_MAP } from '../../config/map';
 import { NPC_SPRITE } from '../../config/npcs';
 import { bus, touchInput, type InteractTarget } from '../../core/events';
 import type { AvatarDef, Direction, ObstacleDef, Rect, Vec2 } from '../../core/types';
-import { ensurePlaceholderTextures, PROP_TEXTURES } from '../placeholders';
+import { ensurePlaceholderTextures } from '../placeholders';
+import { PROP_ART } from '../../config/props';
 import { animKey, registerCharacterAnims } from '../systems/characterAnims';
 import { canUseTiledGround, drawTiledGround } from '../systems/groundRenderer';
 import { resolveMovement } from '../systems/movement';
@@ -58,6 +59,7 @@ export class CampusScene extends Phaser.Scene {
     if (CAMPUS_MAP.background.src) this.load.image(CAMPUS_MAP.background.textureKey, CAMPUS_MAP.background.src);
     for (const s of Object.values(CAMPUS_MAP.groundStyle.surfaces)) if (s.src) this.load.image(s.textureKey, s.src);
     for (const b of BUILDINGS) if (b.visual.src) this.load.image(b.visual.textureKey, b.visual.src);
+    for (const p of Object.values(PROP_ART)) if (p.src) this.load.image(p.textureKey, p.src);
     for (const s of [...AVATARS.map((a) => a.sprite), NPC_SPRITE.sprite]) {
       if (s.src) this.load.spritesheet(s.textureKey, s.src, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
     }
@@ -66,6 +68,8 @@ export class CampusScene extends Phaser.Scene {
   create() {
     // 바닥: 맵 한 장 이미지 > 재질 타일 > 임시 바닥 순으로 쓴다
     const useTiles = !this.textures.exists(CAMPUS_MAP.background.textureKey) && canUseTiledGround(this, CAMPUS_MAP);
+    // 외관 그림을 실제로 불러온 건물 (임시 도형으로 채우기 전에 확인)
+    const hasArt = new Set(BUILDINGS.filter((b) => this.textures.exists(b.visual.textureKey)).map((b) => b.id));
     ensurePlaceholderTextures(this, !useTiles);
     for (const a of AVATARS) registerCharacterAnims(this, a.sprite);
     registerCharacterAnims(this, NPC_SPRITE.sprite);
@@ -91,25 +95,41 @@ export class CampusScene extends Phaser.Scene {
       const b = BUILDINGS.find((x) => x.id === id);
       if (!b) continue;
       this.add
-        .ellipse(b.anchor.x + 8, b.anchor.y - 4, b.visual.width + 20, 34, 0x1b2a38, 0.16)
+        .ellipse(b.anchor.x + 8, b.anchor.y - 4, b.visual.width * 0.96, 34, 0x1b2a38, 0.16)
         .setDepth(DEPTH_GROUND_DECAL);
       this.add
         .image(b.anchor.x, b.anchor.y, b.visual.textureKey)
         .setOrigin(0.5, 1)
         .setDisplaySize(b.visual.width, b.visual.height)
         .setDepth(b.anchor.y);
-      this.add
-        .text(b.anchor.x, b.anchor.y - b.visual.height - 6, b.name, {
-          fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
-          fontSize: '20px',
-          resolution: this.renderScale,
-          fontStyle: 'bold',
-          color: '#ffffff',
-          backgroundColor: '#17324d',
-          padding: { x: 10, y: 5 },
-        })
-        .setOrigin(0.5, 1)
-        .setDepth(b.anchor.y + 1);
+      const font = 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif';
+      if (b.sign && hasArt.has(b.id)) {
+        // 외관 그림의 빈 간판 위에 이름을 쓴다
+        const label = this.add
+          .text(b.anchor.x + b.sign.x, b.anchor.y + b.sign.y, b.name, {
+            fontFamily: font,
+            fontSize: `${b.sign.fontSize}px`,
+            resolution: this.renderScale,
+            fontStyle: 'bold',
+            color: b.sign.color,
+          })
+          .setOrigin(0.5, 0.5)
+          .setDepth(b.anchor.y + 1);
+        if (label.width > b.sign.maxWidth) label.setScale(b.sign.maxWidth / label.width);
+      } else {
+        this.add
+          .text(b.anchor.x, b.anchor.y - b.visual.height - 6, b.name, {
+            fontFamily: font,
+            fontSize: '20px',
+            resolution: this.renderScale,
+            fontStyle: 'bold',
+            color: '#ffffff',
+            backgroundColor: '#17324d',
+            padding: { x: 10, y: 5 },
+          })
+          .setOrigin(0.5, 1)
+          .setDepth(b.anchor.y + 1);
+      }
       addBlocker(b.anchor, b.collision);
       const ep = { x: b.anchor.x + b.entrance.x, y: b.anchor.y + b.entrance.y };
       this.add.rectangle(ep.x, ep.y + 8, 64, 14, 0x17324d, 0.25).setDepth(DEPTH_GROUND_DECAL);
@@ -208,24 +228,20 @@ export class CampusScene extends Phaser.Scene {
 
   private placeObstacle(o: ObstacleDef, addBlocker: (a: Vec2, r: Rect) => void) {
     const shadow = (w: number) => this.add.ellipse(o.anchor.x, o.anchor.y, w, 12, 0x1b2a38, 0.18).setDepth(DEPTH_GROUND_DECAL);
-    const put = (key: string) => this.add.image(o.anchor.x, o.anchor.y, key).setOrigin(0.5, 1).setDepth(o.anchor.y);
+    const put = (art: (typeof PROP_ART)[keyof typeof PROP_ART]) => {
+      if (art.shadowWidth > 0) shadow(art.shadowWidth);
+      this.add.image(o.anchor.x, o.anchor.y, art.textureKey).setOrigin(0.5, 1).setDisplaySize(art.width, art.height).setDepth(o.anchor.y);
+    };
     switch (o.kind) {
       case 'tree':
-        shadow(50);
-        put(PROP_TEXTURES.tree.key);
-        break;
       case 'bench':
-        shadow(80);
-        put(PROP_TEXTURES.bench.key);
-        break;
+      case 'lamp':
       case 'planter':
-        shadow(90);
-        put(PROP_TEXTURES.planter.key);
+        put(PROP_ART[o.kind]);
         break;
       case 'screen': {
-        shadow(220);
-        put(PROP_TEXTURES.screen.key);
-        const h = PROP_TEXTURES.screen.height;
+        put(PROP_ART.screen);
+        const h = PROP_ART.screen.height;
         const messages = ['NEXT CAMPUS', '오늘도 새로운 걸 만들어 봐요', '건물 입구에서 E 키 또는 들어가기 버튼', '캠퍼스 v0.1 프로토타입'];
         const t = this.add
           .text(o.anchor.x, o.anchor.y - h + 70, messages[0], {

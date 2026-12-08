@@ -112,6 +112,13 @@ export interface BuildingDef {
   entrance: { x: number; y: number; radius: number };
   /** 건물에서 나왔을 때 캐릭터가 설 위치 (anchor 기준) */
   exitPoint: Vec2;
+  /**
+   * 외관 그림에 비워 둔 간판 자리 (anchor 기준 가운데 좌표). 있으면 이름을 간판 위에 쓴다.
+   * 없으면 건물 위에 떠 있는 이름표를 쓴다 (임시 도형 건물).
+   */
+  sign?: { x: number; y: number; maxWidth: number; fontSize: number; color: string };
+  /** 입구 앞 보행로 (anchor 기준). 없으면 맵 공통값(groundStyle.buildingApron), null 이면 그리지 않음 */
+  apron?: Rect | null;
   enabled: boolean;
   activities: BuildingActivity[];
 }

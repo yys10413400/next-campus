@@ -28,7 +28,10 @@ function building(
   activities: BuildingActivity[],
   /** 최종 외관 이미지 경로 (public/ 기준 상대 경로). 없으면 임시 도형. */
   visualSrc: string | null = null,
+  /** 최종 그림에 맞춘 크기·충돌·입구·간판 (없으면 STD 규격) */
+  art: Partial<Pick<BuildingDef, 'collision' | 'entrance' | 'exitPoint' | 'sign' | 'apron'>> & { width?: number; height?: number } = {},
 ): BuildingDef {
+  const { width, height, ...rest } = art;
   return {
     id,
     name,
@@ -36,17 +39,18 @@ function building(
     description,
     themeColor,
     anchor,
-    visual: { textureKey: `building-${id}`, src: visualSrc, ...STD.visual },
+    visual: { textureKey: `building-${id}`, src: visualSrc, width: width ?? STD.visual.width, height: height ?? STD.visual.height },
     collision: { ...STD.collision },
     entrance: { ...STD.entrance },
     exitPoint: { ...STD.exitPoint },
     enabled: true,
     activities,
+    ...rest,
   };
 }
 
 export const BUILDINGS: BuildingDef[] = [
-  building('ai-lab', 'AI 연구소', 'AI', '인공지능이 어떻게 배우고 판단하는지 실험하는 곳이에요.', '#3a7bd5', { x: 330, y: 600 },
+  building('ai-lab', 'AI 연구소', 'AI', '인공지능이 어떻게 배우고 판단하는지 실험하는 곳이에요.', '#3a7bd5', { x: 400, y: 540 },
     planned([
       ['prompt', '프롬프트 설계 미션', 'rule-sim'],
       ['classify', 'AI 데이터 분류와 학습 실험', 'ai-real'],
@@ -56,8 +60,20 @@ export const BUILDINGS: BuildingDef[] = [
       ['bias', '데이터 편향 이해하기', 'rule-sim'],
       ['ai-project', 'AI 창작 프로젝트', 'none'],
     ]),
-    'assets/buildings/ai-lab.png'),
-  building('coding-lab', '코딩 연구소', '코딩', '블록코딩부터 게임 만들기까지, 생각을 코드로 옮기는 곳이에요.', '#1f9e8f', { x: 790, y: 600 },
+    'assets/buildings/ai-lab.png',
+    {
+      // 시안 구도 (docs/ASSET_GUIDE.md 3·4절): 정면 위주 단층, 이미지 1040×497 → 표시 520×248.5
+      width: 520,
+      height: 248.5,
+      collision: { x: -255, y: -130, width: 510, height: 128 },
+      entrance: { x: 0, y: 22, radius: 70 },
+      exitPoint: { x: 0, y: 52 },
+      // 그림 속 빈 간판 (문 위)
+      sign: { x: 1, y: -174, maxWidth: 140, fontSize: 22, color: '#17324d' },
+      // 앞마당은 config/map.ts 의 판석 길로 그린다
+      apron: null,
+    }),
+  building('coding-lab', '코딩 연구소', '코딩', '블록코딩부터 게임 만들기까지, 생각을 코드로 옮기는 곳이에요.', '#1f9e8f', { x: 893, y: 600 },
     planned([
       ['blocks', '블록코딩'],
       ['algorithm', '알고리즘'],
