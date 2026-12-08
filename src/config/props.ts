@@ -13,6 +13,8 @@ export interface PropArt {
   shadowWidth: number;
   /** 전광판처럼 그림 위에 글자를 쓸 때: 글자 가운데의 높이 (그림 윗변에서 아래로, 월드 px) */
   textCenterY?: number;
+  /** 정문처럼 그림 속 빈 간판에 고정 글자를 쓸 때 (x 는 가운데 기준, y 는 그림 윗변에서 아래로) */
+  sign?: { text: string; y: number; maxWidth: number; fontSize: number; color: string };
 }
 
 const prop = (kind: string, width: number, height: number, shadowWidth: number, src: string | null = null, textCenterY?: number): PropArt => ({
@@ -49,6 +51,13 @@ export const PROP_ART = {
   rocks: prop('rocks', 60, 32.5, 60, 'assets/props/rocks.png'),
   drinking: prop('drinking', 22, 40, 24, 'assets/props/drinking.png'),
   sculpture: prop('sculpture', 40, 89, 44, 'assets/props/sculpture.png'),
+  // 맵 가장자리: 울타리 한 칸(왼쪽 기둥만 있어 이어 붙임), 정문, 숲 띠
+  fence: prop('fence', 120, 26.5, 0, 'assets/props/fence.png'),
+  gate: {
+    ...prop('gate', 210, 115, 200, 'assets/props/gate.png'),
+    sign: { text: 'NEXT CAMPUS', y: 24, maxWidth: 120, fontSize: 11, color: '#0f5b54' },
+  },
+  forest: prop('forest', 380, 116.5, 0, 'assets/props/forest.png'),
 } as const;
 
 export type PropKind = keyof typeof PROP_ART;

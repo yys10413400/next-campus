@@ -13,7 +13,7 @@ const ground: GroundRect[] = [
   // 큰길
   { kind: 'road', x: 80, y: 650, width: W - 160, height: 70 },
   { kind: 'road', x: 80, y: 1610, width: W - 160, height: 70 },
-  { kind: 'road', x: 1165, y: 120, width: 70, height: H - 200 },
+  { kind: 'road', x: 1165, y: 120, width: 70, height: H - 120 }, // 아래 끝은 정문까지
   { kind: 'road', x: 80, y: 650, width: 70, height: 1030 },
   { kind: 'road', x: W - 150, y: 650, width: 70, height: 1030 },
   // 중앙 동서 보행로
@@ -126,7 +126,33 @@ const frontYard = (id: string, doorX: number, y: number): ObstacleDef[] => [
   bench(`bench-${id}-2`, doorX + 150, y),
 ];
 
+/**
+ * 맵 가장자리: 아래쪽은 울타리 + 가운데 정문, 위쪽은 숲 띠 두 줄, 양옆은 침엽수 줄.
+ * 울타리 한 칸 = 표시 폭 120 (왼쪽 기둥만 있어 오른쪽으로 이어 붙인다). 정문 자리는 비운다.
+ */
+const GATE_X = 1200;
+const edges = (): ObstacleDef[] => {
+  const out: ObstacleDef[] = [];
+  const fenceY = H - 14;
+  for (let x = 0; x < W; x += 120) {
+    if (x + 120 > GATE_X - 105 && x < GATE_X + 105) continue;
+    out.push({ id: `fence-${x}`, kind: 'fence', anchor: { x: x + 60, y: fenceY }, collision: { x: -60, y: -10, width: 120, height: 12 } });
+  }
+  out.push({ id: 'gate', kind: 'gate', anchor: { x: GATE_X, y: fenceY }, collision: { x: -105, y: -12, width: 210, height: 14 } });
+  // 정문 가운데 통로는 열어 두되 맵 밖으로는 못 나간다 (world bounds)
+  out[out.length - 1].collision = { x: -105, y: -12, width: 70, height: 14 };
+  out.push({ id: 'gate-r', kind: 'block', anchor: { x: GATE_X, y: fenceY }, collision: { x: 35, y: -12, width: 70, height: 14 } });
+  for (let i = 0; i < 7; i++) out.push({ id: `forest-a${i}`, kind: 'forest', anchor: { x: 190 + i * 370, y: 108 }, collision: { x: -190, y: -20, width: 380, height: 20 } });
+  for (let i = 0; i < 7; i++) out.push({ id: `forest-b${i}`, kind: 'forest', anchor: { x: 5 + i * 370, y: 62 }, collision: { x: -190, y: -20, width: 380, height: 20 } });
+  for (let y = 300, i = 0; y < H - 60; y += 86, i++) {
+    const k = i % 3 === 2 ? 'tree-round' : 'tree-pine';
+    out.push(tree(i % 2 ? 46 : 30, y, k), tree(W - (i % 2 ? 46 : 30), y + 43, k));
+  }
+  return out;
+};
+
 const obstacles: ObstacleDef[] = [
+  ...edges(),
   // AI 연구소 앞마당: 판석 길 양옆 잔디에 정원등과 벤치 (시안)
   lamp('lamp-ai-1', 256, 604),
   lamp('lamp-ai-2', 544, 604),

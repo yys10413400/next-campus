@@ -198,7 +198,7 @@
 | 건물 내부 | WebP 또는 JPG | `public/assets/buildings/interiors/ai-lab.webp` |
 | 캐릭터 시트 | PNG-24 투명 | `public/assets/characters/avatar-01.png` |
 | NPC 시트 | PNG-24 투명 | `public/assets/npcs/guide.png` |
-| 소품 | PNG-24 투명 | `public/assets/props/` — tree, tree-round, tree-pine, tree-ginkgo, bench, lamp, planter, screen, hedge, flowerbed, bikerack, signpost, fountain, picnic, recycle, streetlamp, noticeboard, bush, rocks, drinking, sculpture (`.png`). 크기·그림자는 `config/props.ts` 의 `PROP_ART`, 흔들림·누운 그림자 대상은 `config/ambience.ts` 의 `kinds` |
+| 소품 | PNG-24 투명 | `public/assets/props/` — tree, tree-round, tree-pine, tree-ginkgo, bench, lamp, planter, screen, hedge, flowerbed, bikerack, signpost, fountain, picnic, recycle, streetlamp, noticeboard, bush, rocks, drinking, sculpture, fence, gate, forest (`.png`). 울타리 한 칸은 **왼쪽 기둥만** 그려 가로로 이어 붙인다. 정문 간판 글자는 `PROP_ART.gate.sign` 이 쓴다. 크기·그림자는 `config/props.ts` 의 `PROP_ART`, 흔들림·누운 그림자 대상은 `config/ambience.ts` 의 `kinds` |
 | 바닥 그림 (연못 등) | PNG-24 투명 | `public/assets/maps/decals/pond.png` — **다른 그림과 같은 35° 시점**으로 그린다 (바로 위에서 본 그림은 원근이 안 맞아 보여 교체함). `config/map.ts` 의 `decals` |
 | UI·배지·아이템 | PNG 투명 (또는 SVG) | `public/assets/ui/icon-coin.png`, `badges/…`, `items/…` |
 

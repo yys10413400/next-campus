@@ -7,7 +7,7 @@ import { NPC_SPRITE } from '../../config/npcs';
 import { bus, touchInput, type InteractTarget } from '../../core/events';
 import type { AvatarDef, Direction, ObstacleDef, Rect, Vec2 } from '../../core/types';
 import { ensurePlaceholderTextures } from '../placeholders';
-import { PROP_ART } from '../../config/props';
+import { PROP_ART, type PropArt } from '../../config/props';
 import { Ambience } from '../systems/ambience';
 import { GroundPerspective, PROJ_ANCHOR } from '../systems/perspective';
 import { animKey, registerCharacterAnims } from '../systems/characterAnims';
@@ -268,7 +268,26 @@ export class CampusScene extends Phaser.Scene {
       const img = this.add.image(o.anchor.x, o.anchor.y, art.textureKey).setOrigin(0.5, 1).setDisplaySize(art.width, art.height).setDepth(o.anchor.y);
       this.ambience.addProp(o.kind, img);
     };
-    if (o.kind !== 'block') put(PROP_ART[o.kind]);
+    if (o.kind !== 'block') {
+      const art: PropArt = PROP_ART[o.kind];
+      put(art);
+      // 그림 속 빈 간판에 고정 글자 (정문 등)
+      if (art.sign) {
+        this.add
+          .text(o.anchor.x, o.anchor.y - art.height + art.sign.y, art.sign.text, {
+            fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
+            fontSize: `${art.sign.fontSize}px`,
+            resolution: this.renderScale,
+            fontStyle: 'bold',
+            color: art.sign.color,
+            align: 'center',
+            wordWrap: { width: art.sign.maxWidth },
+          })
+          .setOrigin(0.5, 0.5)
+          .setDepth(o.anchor.y + 1)
+          .setData(PROJ_ANCHOR, o.anchor);
+      }
+    }
     switch (o.kind) {
       case 'screen': {
         const h = PROP_ART.screen.height;
