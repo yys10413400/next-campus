@@ -87,7 +87,7 @@ const bench = (id: string, x: number, y: number): ObstacleDef => ({
   id,
   kind: 'bench',
   anchor: { x, y },
-  collision: { x: -36, y: -14, width: 72, height: 16 },
+  collision: { x: -42, y: -14, width: 84, height: 16 },
 });
 const planter = (id: string, x: number, y: number): ObstacleDef => ({
   id,
@@ -100,8 +100,8 @@ const planter = (id: string, x: number, y: number): ObstacleDef => ({
 let propN = 0;
 type DecoKind = 'hedge' | 'flowerbed' | 'bikerack' | 'signpost' | 'picnic' | 'recycle' | 'streetlamp' | 'noticeboard' | 'bush' | 'rocks' | 'drinking' | 'sculpture';
 const DECO_FOOT: Record<DecoKind, [number, number]> = {
-  hedge: [116, 14], flowerbed: [92, 16], bikerack: [106, 12], signpost: [10, 8], picnic: [84, 22], recycle: [62, 14],
-  streetlamp: [12, 8], noticeboard: [56, 8], bush: [56, 12], rocks: [56, 14], drinking: [18, 10], sculpture: [38, 14],
+  hedge: [170, 16], flowerbed: [92, 16], bikerack: [210, 14], signpost: [12, 8], picnic: [100, 26], recycle: [90, 16],
+  streetlamp: [14, 8], noticeboard: [90, 8], bush: [64, 12], rocks: [62, 14], drinking: [22, 10], sculpture: [50, 14],
 };
 const deco = (kind: DecoKind, x: number, y: number): ObstacleDef => {
   const c = DECO_FOOT[kind];
@@ -134,16 +134,16 @@ const GATE_X = 1200;
 const edges = (): ObstacleDef[] => {
   const out: ObstacleDef[] = [];
   const fenceY = H - 14;
-  for (let x = 0; x < W; x += 120) {
-    if (x + 120 > GATE_X - 105 && x < GATE_X + 105) continue;
-    out.push({ id: `fence-${x}`, kind: 'fence', anchor: { x: x + 60, y: fenceY }, collision: { x: -60, y: -10, width: 120, height: 12 } });
+  const FENCE_W = 204; // PROP_ART.fence.width
+  for (let x = 0; x < W; x += FENCE_W) {
+    if (x + FENCE_W > GATE_X - 168 && x < GATE_X + 168) continue;
+    out.push({ id: `fence-${x}`, kind: 'fence', anchor: { x: x + FENCE_W / 2, y: fenceY }, collision: { x: -FENCE_W / 2, y: -10, width: FENCE_W, height: 12 } });
   }
-  out.push({ id: 'gate', kind: 'gate', anchor: { x: GATE_X, y: fenceY }, collision: { x: -105, y: -12, width: 210, height: 14 } });
-  // 정문 가운데 통로는 열어 두되 맵 밖으로는 못 나간다 (world bounds)
-  out[out.length - 1].collision = { x: -105, y: -12, width: 70, height: 14 };
-  out.push({ id: 'gate-r', kind: 'block', anchor: { x: GATE_X, y: fenceY }, collision: { x: 35, y: -12, width: 70, height: 14 } });
-  for (let i = 0; i < 7; i++) out.push({ id: `forest-a${i}`, kind: 'forest', anchor: { x: 190 + i * 370, y: 108 }, collision: { x: -190, y: -20, width: 380, height: 20 } });
-  for (let i = 0; i < 7; i++) out.push({ id: `forest-b${i}`, kind: 'forest', anchor: { x: 5 + i * 370, y: 62 }, collision: { x: -190, y: -20, width: 380, height: 20 } });
+  // 정문: 기둥 두 개만 막고 가운데 통로는 연다 (맵 밖으로는 world bounds 때문에 못 나간다)
+  out.push({ id: 'gate', kind: 'gate', anchor: { x: GATE_X, y: fenceY }, collision: { x: -168, y: -12, width: 58, height: 14 } });
+  out.push({ id: 'gate-r', kind: 'block', anchor: { x: GATE_X, y: fenceY }, collision: { x: 110, y: -12, width: 58, height: 14 } });
+  for (let i = 0; i < 5; i++) out.push({ id: `forest-a${i}`, kind: 'forest', anchor: { x: 300 + i * 600, y: 108 }, collision: { x: -340, y: -20, width: 680, height: 20 } });
+  for (let i = 0; i < 5; i++) out.push({ id: `forest-b${i}`, kind: 'forest', anchor: { x: 0 + i * 600, y: 62 }, collision: { x: -340, y: -20, width: 680, height: 20 } });
   for (let y = 300, i = 0; y < H - 60; y += 86, i++) {
     const k = i % 3 === 2 ? 'tree-round' : 'tree-pine';
     out.push(tree(i % 2 ? 46 : 30, y, k), tree(W - (i % 2 ? 46 : 30), y + 43, k));
@@ -173,7 +173,7 @@ const obstacles: ObstacleDef[] = [
   bench('bench-3', 1010, 880),
   bench('bench-4', 1390, 880),
   // 광장 중앙 분수 (랜드마크). 화단은 전광판 양옆으로
-  { id: 'fountain', kind: 'fountain', anchor: { x: 1200, y: 1010 }, collision: { x: -86, y: -56, width: 172, height: 58 } },
+  { id: 'fountain', kind: 'fountain', anchor: { x: 1200, y: 1010 }, collision: { x: -103, y: -66, width: 206, height: 68 } },
   planter('planter-1', 985, 812),
   planter('planter-2', 1415, 812),
   // 연못 (통과 불가) — 마이 스튜디오 뒤로 가리지 않게 40 위로
@@ -185,17 +185,15 @@ const obstacles: ObstacleDef[] = [
   ...[200, 440, 940, 1460, 1960, 2200].map((x) => tree(x, 220, 'tree-pine')),
   ...[320, 560, 820, 1340, 1580, 1840, 2080].map((x) => tree(x, 190, 'tree-pine')),
   // 보행로 양옆 생울타리 (보행로 바로 위·아래 잔디)
-  ...[330, 790, 1610, 2070].flatMap((x) => [deco('hedge', x - 64, 900), deco('hedge', x + 64, 900), deco('hedge', x - 64, 986), deco('hedge', x + 64, 986)]),
+  ...[330, 740, 1660, 2070].flatMap((x) => [deco('hedge', x - 90, 900), deco('hedge', x + 90, 900), deco('hedge', x - 90, 990), deco('hedge', x + 90, 990)]),
   // 잔디밭 꽃밭
-  ...[[560, 1100], [1840, 1100], [330, 1100], [2070, 1100]].map(([x, y]) => deco('flowerbed', x, y)),
-  // 꽃밭 사이 둥근 나무
-  ...[445, 1955].map((x) => tree(x, 1070, 'tree-round')),
+  ...[[300, 1100], [470, 1100], [1930, 1100], [2100, 1100]].map(([x, y]) => deco('flowerbed', x, y)),
   // 광장 옆 자전거 거치대
-  deco('bikerack', 860, 1100),
-  deco('bikerack', 1540, 1100),
+  deco('bikerack', 800, 1060),
+  deco('bikerack', 1600, 1060),
   // 피크닉 테이블·분리수거함·음수대·게시판 (광장과 잔디밭)
-  deco('picnic', 700, 1110),
-  deco('picnic', 1700, 1110),
+  deco('picnic', 600, 1080),
+  deco('picnic', 1800, 1080),
   deco('recycle', 962, 1130),
   deco('recycle', 1438, 1130),
   deco('drinking', 1290, 1128),
@@ -235,7 +233,7 @@ export const CAMPUS_MAP: MapDef = {
     {
       id: 'guide',
       name: '캠퍼스 안내원 하늘',
-      anchor: { x: 1060, y: 1000 },
+      anchor: { x: 1036, y: 1000 },
       dialogue: [
         '넥스트 캠퍼스에 온 걸 환영해요!',
         '키보드 방향키나 W·A·S·D로 걸을 수 있어요. 태블릿에서는 왼쪽 아래 조이스틱을 쓰세요.',
