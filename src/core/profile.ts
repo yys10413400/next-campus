@@ -1,11 +1,16 @@
-import { DEFAULT_AVATAR_ID } from '../config/characters';
+import { DEFAULT_AVATAR_ID, isAvatarId } from '../config/characters';
 import { NICKNAME_RULES } from '../config/grades';
 import { STARTING_WALLET } from '../config/progression';
 import { storage } from './storage/localStorageAdapter';
 import type { Grade, StudentProfile, Vec2 } from './types';
 
 const KEY = 'profile';
-export const PROFILE_SCHEMA_VERSION = 1;
+/**
+ * 저장 형식 버전.
+ * 1 → 2 (2026-12-08): 아바타 목록이 임시 도형 3종에서 그림 아바타 6종으로 바뀜.
+ *   v1 의 avatarId(avatar-02·03 = 임시 도형)는 같은 id 의 새 그림과 다른 캐릭터라, 모두 기본 아바타로 옮긴다.
+ */
+export const PROFILE_SCHEMA_VERSION = 2;
 
 function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -43,14 +48,21 @@ export function createProfile(input: { nickname: string; grade: Grade; avatarId?
 export function loadProfile(): StudentProfile | null {
   const p = storage.get<StudentProfile>(KEY);
   if (!p || typeof p !== 'object') return null;
-  if (p.schemaVersion !== PROFILE_SCHEMA_VERSION) return migrate(p);
-  if (typeof p.nickname !== 'string' || ![4, 5, 6].includes(p.grade)) return null;
-  return p;
+  const cur = p.schemaVersion === PROFILE_SCHEMA_VERSION ? p : migrate(p);
+  if (!cur || typeof cur.nickname !== 'string' || ![4, 5, 6].includes(cur.grade)) return null;
+  // 목록에서 빠진 캐릭터를 쓰던 프로필은 기본 아바타로
+  if (!isAvatarId(cur.avatarId)) return saveProfile({ ...cur, avatarId: DEFAULT_AVATAR_ID });
+  return cur;
 }
 
-/** 저장 형식이 바뀌면 여기서 옛 데이터를 새 형식으로 바꾼다. */
-function migrate(_old: unknown): StudentProfile | null {
-  return null;
+/** 저장 형식이 바뀌면 여기서 옛 데이터를 새 형식으로 바꾼다. 바꾼 결과는 바로 저장한다. */
+function migrate(old: StudentProfile): StudentProfile | null {
+  let p = old;
+  if (p.schemaVersion === 1) {
+    p = { ...p, schemaVersion: 2, avatarId: DEFAULT_AVATAR_ID };
+  }
+  if (p.schemaVersion !== PROFILE_SCHEMA_VERSION) return null;
+  return saveProfile(p);
 }
 
 export function saveProfile(p: StudentProfile): StudentProfile {

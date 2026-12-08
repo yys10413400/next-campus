@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AVATARS, DEFAULT_AVATAR_ID } from '../../config/characters';
+import { AVATARS, DEFAULT_AVATAR_ID, getAvatar } from '../../config/characters';
 import { GRADES, NICKNAME_RULES } from '../../config/grades';
 import { createProfile, saveProfile, validateNickname } from '../../core/profile';
 import type { Grade, StudentProfile } from '../../core/types';
@@ -19,6 +19,7 @@ export default function StudentSetupScreen({ onCancel, onDone }: Props) {
   const [touched, setTouched] = useState(false);
   const [avatarId, setAvatarId] = useState(DEFAULT_AVATAR_ID);
 
+  const selected = getAvatar(avatarId);
   const nickError = validateNickname(nickname);
   const canNext = step === 0 ? grade !== null : step === 1 ? nickError === null : true;
 
@@ -99,20 +100,27 @@ export default function StudentSetupScreen({ onCancel, onDone }: Props) {
         {step === 2 && (
           <>
             <h1>캐릭터를 골라요</h1>
-            <p className="setup-help">지금은 임시 캐릭터예요. 정식 캐릭터와 옷은 나중에 추가돼요.</p>
-            <div className="choice-row" role="group" aria-label="캐릭터 선택">
-              {AVATARS.map((a) => (
-                <button
-                  type="button"
-                  key={a.id}
-                  className="choice avatar-choice"
-                  aria-pressed={avatarId === a.id}
-                  onClick={() => setAvatarId(a.id)}
-                >
-                  <AvatarPreview avatar={a} />
-                  {a.name}
-                </button>
-              ))}
+            <p className="setup-help">캠퍼스에서 나 대신 걸어 다닐 친구예요. 메뉴에서 언제든 바꿀 수 있어요.</p>
+            <div className="avatar-picker">
+              <figure className="avatar-stage" aria-live="polite">
+                <AvatarPreview avatar={selected} scale={2.2} walk />
+                <figcaption>{selected.name}</figcaption>
+              </figure>
+              <div className="avatar-grid" role="group" aria-label="캐릭터 선택">
+                {AVATARS.map((a) => (
+                  <button
+                    type="button"
+                    key={a.id}
+                    className="choice avatar-choice"
+                    aria-pressed={avatarId === a.id}
+                    aria-label={`${a.name}${avatarId === a.id ? ' (고름)' : ''}`}
+                    onClick={() => setAvatarId(a.id)}
+                  >
+                    <AvatarPreview avatar={a} scale={1.1} />
+                    <span>{a.name}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </>
         )}

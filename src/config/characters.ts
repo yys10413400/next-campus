@@ -35,28 +35,54 @@ const hdSprite = (textureKey: string, src: string): CharacterSpriteSpec => ({
   },
 });
 
+/**
+ * 학생이 고를 수 있는 아바타. 모두 같은 그림체·규격(hdSprite)이고 이름은 옷으로 부른다.
+ * placeholderColors 는 그림 파일이 없을 때 쓰는 임시 도형 색이다.
+ */
 export const AVATARS: AvatarDef[] = [
   {
     id: 'avatar-01',
-    name: '크리에이터 A',
+    name: '초록 점퍼',
     placeholderColors: { top: '#1f8a8a', bottom: '#1d2f4f', hair: '#2b2118' },
     sprite: hdSprite('avatar-01', 'assets/characters/avatar-01.png'),
   },
   {
     id: 'avatar-02',
-    name: '크리에이터 B',
-    placeholderColors: { top: '#f2f4f5', bottom: '#3b4a5c', hair: '#4a3020' },
-    sprite: baseSprite('avatar-02'),
+    name: '빨간 후드',
+    placeholderColors: { top: '#d0503f', bottom: '#7ea0c8', hair: '#1c1414' },
+    sprite: hdSprite('avatar-02', 'assets/characters/avatar-02.png'),
   },
   {
     id: 'avatar-03',
-    name: '크리에이터 C',
-    placeholderColors: { top: '#e0a23a', bottom: '#263a52', hair: '#1a1a1a' },
-    sprite: baseSprite('avatar-03'),
+    name: '노란 맨투맨',
+    placeholderColors: { top: '#e0a23a', bottom: '#b49a6c', hair: '#1a1a1a' },
+    sprite: hdSprite('avatar-03', 'assets/characters/avatar-03.png'),
+  },
+  {
+    id: 'avatar-04',
+    name: '보라 카디건',
+    placeholderColors: { top: '#a58fd0', bottom: '#2a3554', hair: '#6b4426' },
+    sprite: hdSprite('avatar-04', 'assets/characters/avatar-04.png'),
+  },
+  {
+    id: 'avatar-05',
+    name: '하늘 후드',
+    placeholderColors: { top: '#7cc0e8', bottom: '#222428', hair: '#8a6a48' },
+    sprite: hdSprite('avatar-05', 'assets/characters/avatar-05.png'),
+  },
+  {
+    id: 'avatar-06',
+    name: '주황 바람막이',
+    placeholderColors: { top: '#ee7a2c', bottom: '#2f4a32', hair: '#141010' },
+    sprite: hdSprite('avatar-06', 'assets/characters/avatar-06.png'),
   },
 ];
 
 export const DEFAULT_AVATAR_ID = AVATARS[0].id;
+
+export function isAvatarId(id: string): boolean {
+  return AVATARS.some((a) => a.id === id);
+}
 
 export function getAvatar(id: string): AvatarDef {
   return AVATARS.find((a) => a.id === id) ?? AVATARS[0];

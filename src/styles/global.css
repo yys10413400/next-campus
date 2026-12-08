@@ -254,6 +254,44 @@ input {
 .avatar-choice canvas {
   image-rendering: auto;
 }
+/* 캐릭터 고르기: 왼쪽에 고른 캐릭터가 네 방향으로 걸어 보는 무대, 오른쪽에 고를 수 있는 캐릭터 */
+.avatar-picker {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: var(--space-4);
+  align-items: stretch;
+}
+.avatar-stage {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: linear-gradient(#e6f1ec, #cfe3d6);
+  border-bottom: 10px solid #b9d3c2;
+}
+.avatar-stage figcaption {
+  font-weight: 700;
+  color: var(--c-navy-700);
+}
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+.avatar-grid .avatar-choice {
+  padding: var(--space-3) var(--space-1) var(--space-2);
+  gap: var(--space-1);
+  font-size: var(--fs-s);
+}
+@media (max-width: 520px) {
+  .avatar-picker {
+    grid-template-columns: 1fr;
+  }
+}
 .text-input {
   width: 100%;
   min-height: 52px;
