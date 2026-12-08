@@ -8,6 +8,12 @@ export const GAME_CONFIG = {
   cameraZoom: 1,
   cameraZoomSmallScreen: 0.8,
   smallScreenWidth: 820,
+  /**
+   * 고해상도 화면(윈도우 배율 125~200%, 레티나, 태블릿)에서 흐리지 않도록
+   * 화면 픽셀 밀도에 맞춰 그린다. 저사양 기기 부담을 막기 위해 이 배율을 넘지 않는다.
+   * 그림은 표시 크기의 2배로 제작한다 (docs/ASSET_GUIDE.md).
+   */
+  maxRenderScale: 2,
   /** 가상 조이스틱: 이 값보다 덜 밀면 멈춘 것으로 본다 (0~1) */
   joystickDeadZone: 0.18,
   joystickRadius: 56,

@@ -42,7 +42,7 @@ src/
     profile.ts               프로필 생성·검증·저장·초기화
     storage/                 StorageAdapter 인터페이스 + LocalStorage 구현
   game/
-    createGame.ts            Phaser 설정 (AUTO 렌더러, RESIZE, Arcade 물리)
+    createGame.ts            Phaser 설정 (AUTO 렌더러, 화면 픽셀 밀도 렌더링, Arcade 물리)
     scenes/CampusScene.ts    캠퍼스 씬: 배치·이동·충돌·카메라·상호작용 감지
     systems/                 이동 계산, 애니메이션 등록
     placeholders/            최종 그래픽이 없을 때 쓰는 임시 도형 그리기
@@ -94,7 +94,7 @@ public/assets/*              최종 그래픽 리소스 자리 (현재 비어 �
 
 | 문제 | 대응 |
 |---|---|
-| 저사양 기기 성능 | 해상도 배율 1 고정, `powerPreference: low-power`, 배경을 한 장의 텍스처로 미리 그림, 오브젝트 수 최소화. 최종 맵 이미지는 4096px 이하 권장 |
+| 저사양 기기 성능 | 렌더 배율은 화면 픽셀 밀도를 따르되 최대 2 (`maxRenderScale`), `powerPreference: low-power`, 배경을 한 장의 텍스처로 미리 그림, 오브젝트 수 최소화. 최종 맵 이미지는 4096px 이하 권장 |
 | WebGL 미지원 기기 | Phaser.AUTO 로 Canvas 자동 대체 |
 | 태블릿 터치·스크롤 | `touch-action: none`, 확대 금지 viewport, 포인터 이벤트 조이스틱 |
 | 키 입력이 HTML 버튼과 충돌 | 스페이스·엔터는 Phaser 가 가로채지 않음(capture=false) |

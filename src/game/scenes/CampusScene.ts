@@ -94,6 +94,7 @@ export class CampusScene extends Phaser.Scene {
         .text(b.anchor.x, b.anchor.y - b.visual.height - 6, b.name, {
           fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
           fontSize: '20px',
+          resolution: this.renderScale,
           fontStyle: 'bold',
           color: '#ffffff',
           backgroundColor: '#17324d',
@@ -123,6 +124,7 @@ export class CampusScene extends Phaser.Scene {
         .text(npc.anchor.x, npc.anchor.y - NPC_SPRITE.sprite.frameHeight * NPC_SPRITE.sprite.displayScale - 4, npc.name, {
           fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
           fontSize: '14px',
+          resolution: this.renderScale,
           color: '#17324d',
           backgroundColor: '#ffffffdd',
           padding: { x: 6, y: 3 },
@@ -154,8 +156,14 @@ export class CampusScene extends Phaser.Scene {
     cam.setBounds(0, 0, map.width, map.height);
     cam.setBackgroundColor('#9cc78a');
     cam.startFollow(this.player, true, GAME_CONFIG.cameraLerp, GAME_CONFIG.cameraLerp, 0, 30);
-    this.applyZoom(this.scale.width);
-    this.scale.on('resize', (size: Phaser.Structs.Size) => this.applyZoom(size.width));
+    this.applyZoom();
+    const onRescale = () => this.applyZoom();
+    this.scale.on('resize', onRescale);
+    this.registry.events.on('changedata-renderScale', onRescale);
+    this.unsubscribers.push(
+      () => this.scale.off('resize', onRescale),
+      () => this.registry.events.off('changedata-renderScale', onRescale),
+    );
 
     // 키보드 (스페이스·엔터는 HTML 버튼을 막지 않도록 capture 하지 않음)
     const kb = this.input.keyboard!;
@@ -214,6 +222,7 @@ export class CampusScene extends Phaser.Scene {
           .text(o.anchor.x, o.anchor.y - h + 70, messages[0], {
             fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
             fontSize: '22px',
+            resolution: this.renderScale,
             fontStyle: 'bold',
             color: '#e8fbf8',
             align: 'center',
@@ -258,8 +267,17 @@ export class CampusScene extends Phaser.Scene {
     return p;
   }
 
-  private applyZoom(width: number) {
-    this.cameras.main.setZoom(width < GAME_CONFIG.smallScreenWidth ? GAME_CONFIG.cameraZoomSmallScreen : GAME_CONFIG.cameraZoom);
+  /** 캔버스 해상도 배율 (고해상도 화면에서 1보다 큼). createGame 이 registry 에 넣는다. */
+  private get renderScale(): number {
+    return (this.registry.get('renderScale') as number | undefined) ?? 1;
+  }
+
+  /** 카메라 배율 = 화면 크기에 따른 배율 × 해상도 배율. 화면 크기 판단은 CSS 픽셀 기준. */
+  private applyZoom() {
+    const rs = this.renderScale;
+    const cssWidth = this.scale.width / rs;
+    const base = cssWidth < GAME_CONFIG.smallScreenWidth ? GAME_CONFIG.cameraZoomSmallScreen : GAME_CONFIG.cameraZoom;
+    this.cameras.main.setZoom(base * rs);
   }
 
   private stopPlayer() {

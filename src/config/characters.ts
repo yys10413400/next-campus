@@ -5,9 +5,9 @@ import type { AvatarDef, CharacterSpriteSpec } from '../core/types';
  * 최종 스프라이트시트가 오면 src 와 frameWidth/Height, 프레임 수만 바꾸면 된다.
  * 시트 배치: 행 = 방향, 열 = [대기 프레임들][걷기 프레임들]
  */
-const baseSprite = (textureKey: string): CharacterSpriteSpec => ({
+const baseSprite = (textureKey: string, src: string | null = null): CharacterSpriteSpec => ({
   textureKey,
-  src: null,
+  src,
   frameWidth: 48,
   frameHeight: 80,
   displayScale: 1,
@@ -19,12 +19,28 @@ const baseSprite = (textureKey: string): CharacterSpriteSpec => ({
   footBody: { width: 24, height: 12 },
 });
 
+/**
+ * 고화질 스프라이트 규격 (렌더 그림체, docs/ASSET_GUIDE.md 12-1절).
+ * 2배 해상도(96×160)로 그리고 0.5배로 표시 → 화면에서는 48×80 으로 지금과 같은 크기.
+ * 시트 960×640 = 10열(대기 4 + 걷기 6) × 4행.
+ */
+const hdSprite = (textureKey: string, src: string): CharacterSpriteSpec => ({
+  ...baseSprite(textureKey, src),
+  frameWidth: 96,
+  frameHeight: 160,
+  displayScale: 0.5,
+  animations: {
+    idle: { startColumn: 0, frames: 4, frameRate: 4, repeat: -1 },
+    walk: { startColumn: 4, frames: 6, frameRate: 10, repeat: -1 },
+  },
+});
+
 export const AVATARS: AvatarDef[] = [
   {
     id: 'avatar-01',
     name: '크리에이터 A',
     placeholderColors: { top: '#1f8a8a', bottom: '#1d2f4f', hair: '#2b2118' },
-    sprite: baseSprite('avatar-01'),
+    sprite: hdSprite('avatar-01', 'assets/characters/avatar-01.png'),
   },
   {
     id: 'avatar-02',

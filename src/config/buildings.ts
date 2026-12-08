@@ -26,6 +26,8 @@ function building(
   themeColor: string,
   anchor: Vec2,
   activities: BuildingActivity[],
+  /** 최종 외관 이미지 경로 (public/ 기준 상대 경로). 없으면 임시 도형. */
+  visualSrc: string | null = null,
 ): BuildingDef {
   return {
     id,
@@ -34,7 +36,7 @@ function building(
     description,
     themeColor,
     anchor,
-    visual: { textureKey: `building-${id}`, src: null, ...STD.visual },
+    visual: { textureKey: `building-${id}`, src: visualSrc, ...STD.visual },
     collision: { ...STD.collision },
     entrance: { ...STD.entrance },
     exitPoint: { ...STD.exitPoint },
@@ -53,7 +55,8 @@ export const BUILDINGS: BuildingDef[] = [
       ['wrong-answer', 'AI의 잘못된 답변 찾기', 'rule-sim'],
       ['bias', '데이터 편향 이해하기', 'rule-sim'],
       ['ai-project', 'AI 창작 프로젝트', 'none'],
-    ])),
+    ]),
+    'assets/buildings/ai-lab.png'),
   building('coding-lab', '코딩 연구소', '코딩', '블록코딩부터 게임 만들기까지, 생각을 코드로 옮기는 곳이에요.', '#1f9e8f', { x: 790, y: 600 },
     planned([
       ['blocks', '블록코딩'],
