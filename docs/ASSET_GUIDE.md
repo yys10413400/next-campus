@@ -88,7 +88,7 @@
 |---|---|
 | 광장 대형 전광판 | 기준점 (1200, 820), 표시 300×197 (`assets/props/screen.png`, 화면 가운데 높이 `textCenterY` 68 에 게임이 글자를 씀), 충돌 260×22 |
 | 안내원 NPC | (1080, 990), 시트 `assets/npcs/guide.png` (아바타와 같은 960×640 규격, 정면만) |
-| 연못 | 바닥 그림 `assets/maps/decals/pond.png` (바로 위에서 본 돌 테두리 연못) 을 (1236, 1170) 208×128 로 깖. 충돌은 `pond` 장애물 |
+| 연못 | 바닥 그림 `assets/maps/decals/pond.png` (35° 시점, 앞쪽 돌 앞면이 보임) 을 (1225, 1200) 230×75 로 깖. 충돌은 `pond` 장애물 |
 | 시작 위치 | (1200, 1000) |
 | 중앙 광장 바닥 | (930, 760) 부터 540×380 |
 | 연못 | (1250, 1220) 부터 180×110 (통과 불가) |
@@ -198,8 +198,8 @@
 | 건물 내부 | WebP 또는 JPG | `public/assets/buildings/interiors/ai-lab.webp` |
 | 캐릭터 시트 | PNG-24 투명 | `public/assets/characters/avatar-01.png` |
 | NPC 시트 | PNG-24 투명 | `public/assets/npcs/guide.png` |
-| 소품 | PNG-24 투명 | `public/assets/props/` — tree, tree-round, tree-pine, tree-ginkgo, bench, lamp, planter, screen, hedge, flowerbed, bikerack, signpost, fountain (`.png`). 크기·그림자는 `config/props.ts` 의 `PROP_ART`, 흔들림·누운 그림자 대상은 `config/ambience.ts` 의 `kinds` |
-| 바닥 그림 (연못 등) | PNG-24 투명 | `public/assets/maps/decals/pond.png` — 바로 위에서 본 그림, `config/map.ts` 의 `decals` |
+| 소품 | PNG-24 투명 | `public/assets/props/` — tree, tree-round, tree-pine, tree-ginkgo, bench, lamp, planter, screen, hedge, flowerbed, bikerack, signpost, fountain, picnic, recycle, streetlamp, noticeboard, bush, rocks, drinking, sculpture (`.png`). 크기·그림자는 `config/props.ts` 의 `PROP_ART`, 흔들림·누운 그림자 대상은 `config/ambience.ts` 의 `kinds` |
+| 바닥 그림 (연못 등) | PNG-24 투명 | `public/assets/maps/decals/pond.png` — **다른 그림과 같은 35° 시점**으로 그린다 (바로 위에서 본 그림은 원근이 안 맞아 보여 교체함). `config/map.ts` 의 `decals` |
 | UI·배지·아이템 | PNG 투명 (또는 SVG) | `public/assets/ui/icon-coin.png`, `badges/…`, `items/…` |
 
 규칙

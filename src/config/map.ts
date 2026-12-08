@@ -40,7 +40,7 @@ const ground: GroundRect[] = [
   { kind: 'plaza', x: 1750, y: 1560, width: 420, height: 14 }, // 크리에이터 마켓
   { kind: 'plaza', x: 1891, y: 1550, width: 140, height: 60 },
   // 연못 (연못 그림 decals.pond 의 돌 테두리 안쪽에 숨는 크기 — 그림이 없을 때만 보임)
-  { kind: 'water', x: 1272, y: 1194, width: 136, height: 80 },
+  { kind: 'water', x: 1252, y: 1212, width: 176, height: 36 },
 ];
 
 /**
@@ -98,8 +98,13 @@ const planter = (id: string, x: number, y: number): ObstacleDef => ({
 
 /** 이름 없이 자주 쓰는 조경 소품 (충돌은 그림 아랫부분만) */
 let propN = 0;
-const deco = (kind: 'hedge' | 'flowerbed' | 'bikerack' | 'signpost', x: number, y: number): ObstacleDef => {
-  const c = { hedge: [116, 14], flowerbed: [92, 16], bikerack: [106, 12], signpost: [10, 8] }[kind];
+type DecoKind = 'hedge' | 'flowerbed' | 'bikerack' | 'signpost' | 'picnic' | 'recycle' | 'streetlamp' | 'noticeboard' | 'bush' | 'rocks' | 'drinking' | 'sculpture';
+const DECO_FOOT: Record<DecoKind, [number, number]> = {
+  hedge: [116, 14], flowerbed: [92, 16], bikerack: [106, 12], signpost: [10, 8], picnic: [84, 22], recycle: [62, 14],
+  streetlamp: [12, 8], noticeboard: [56, 8], bush: [56, 12], rocks: [56, 14], drinking: [18, 10], sculpture: [38, 14],
+};
+const deco = (kind: DecoKind, x: number, y: number): ObstacleDef => {
+  const c = DECO_FOOT[kind];
   return { id: `${kind}-${++propN}`, kind, anchor: { x, y }, collision: { x: -c[0] / 2, y: -c[1], width: c[0], height: c[1] } };
 };
 
@@ -146,7 +151,7 @@ const obstacles: ObstacleDef[] = [
   planter('planter-1', 985, 812),
   planter('planter-2', 1415, 812),
   // 연못 (통과 불가) — 마이 스튜디오 뒤로 가리지 않게 40 위로
-  { id: 'pond', kind: 'block', anchor: { x: 1340, y: 1290 }, collision: { x: -90, y: -110, width: 180, height: 110 } },
+  { id: 'pond', kind: 'block', anchor: { x: 1340, y: 1275 }, collision: { x: -112, y: -72, width: 224, height: 72 } },
   // 가로수
   // 가로수: 큰길 아래는 기본 나무와 은행나무를 번갈아, 보행로 아래는 둥근 나무, 맨 뒤는 침엽수 숲
   ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x, i) => tree(x, 790, i % 2 ? 'tree-ginkgo' : 'tree')),
@@ -162,9 +167,28 @@ const obstacles: ObstacleDef[] = [
   // 광장 옆 자전거 거치대
   deco('bikerack', 860, 1100),
   deco('bikerack', 1540, 1100),
+  // 피크닉 테이블·분리수거함·음수대·게시판 (광장과 잔디밭)
+  deco('picnic', 700, 1110),
+  deco('picnic', 1700, 1110),
+  deco('recycle', 962, 1130),
+  deco('recycle', 1438, 1130),
+  deco('drinking', 1290, 1128),
+  deco('noticeboard', 1440, 1000),
+  // 큰길 가로등 (큰길 바로 아래 잔디)
+  ...[400, 880, 1580, 2040].flatMap((x) => [deco('streetlamp', x, 736), deco('streetlamp', x, 1700)]),
+  // 건물 양옆 관목 덤불
+  ...[[1470, 570], [1960, 570], [400, 1560], [880, 1560], [1470, 1560], [1960, 1560]].flatMap(([x, y]) => [deco('bush', x - 218, y + 8), deco('bush', x + 218, y + 8)]),
+  // 정원 바위·연못가 덤불
+  deco('rocks', 200, 1150),
+  deco('rocks', 2200, 1150),
+  deco('rocks', 1205, 1290),
+  deco('bush', 1478, 1272),
+  // 캠퍼스 조형물
+  deco('sculpture', 1600, 1215),
+  deco('sculpture', 815, 1215),
   // 큰길 교차로 안내 표지판
   deco('signpost', 1145, 770),
-  deco('signpost', 1255, 1598),
+  deco('signpost', 1142, 1600),
 ];
 
 export const CAMPUS_MAP: MapDef = {
@@ -178,8 +202,8 @@ export const CAMPUS_MAP: MapDef = {
   ground,
   groundStyle,
   obstacles,
-  // 연못 그림 (바로 위에서 본 돌 테두리 연못). 아래 water 영역보다 조금 크게 덮는다
-  decals: [{ id: 'pond', textureKey: 'decal-pond', src: 'assets/maps/decals/pond.png', x: 1236, y: 1170, width: 208, height: 128 }],
+  // 연못 그림 (다른 그림과 같은 35° 시점, 앞쪽 돌 앞면이 보임). 아래 water 영역을 덮는다
+  decals: [{ id: 'pond', textureKey: 'decal-pond', src: 'assets/maps/decals/pond.png', x: 1225, y: 1200, width: 230, height: 75 }],
   buildingIds: BUILDINGS.map((b) => b.id),
   npcs: [
     {

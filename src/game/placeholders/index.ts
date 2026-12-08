@@ -58,6 +58,8 @@ export function ensurePlaceholderTextures(scene: Phaser.Scene, needGround = true
     bikerack: paintBench,
     lamp: paintLamp,
     signpost: paintLamp,
+    streetlamp: paintLamp,
+    picnic: paintBench,
     screen: paintScreen,
   };
   for (const [kind, art] of Object.entries(PROP_ART)) {

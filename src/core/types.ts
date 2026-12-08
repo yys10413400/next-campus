@@ -132,6 +132,7 @@ export interface ObstacleDef {
     | 'tree' | 'tree-round' | 'tree-pine' | 'tree-ginkgo'
     | 'bench' | 'lamp' | 'planter' | 'screen'
     | 'hedge' | 'flowerbed' | 'bikerack' | 'signpost' | 'fountain'
+    | 'picnic' | 'recycle' | 'streetlamp' | 'noticeboard' | 'bush' | 'rocks' | 'drinking' | 'sculpture'
     | 'block';
   /** 지면 기준점 (발 위치와 같은 개념) */
   anchor: Vec2;

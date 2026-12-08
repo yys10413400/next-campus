@@ -41,6 +41,14 @@ export const PROP_ART = {
   signpost: prop('signpost', 46, 79, 18, 'assets/props/signpost.png'),
   // 광장 중앙 분수 (랜드마크)
   fountain: prop('fountain', 190, 160, 196, 'assets/props/fountain.png'),
+  picnic: prop('picnic', 90, 100.5, 92, 'assets/props/picnic.png'),
+  recycle: prop('recycle', 65, 40.5, 66, 'assets/props/recycle.png'),
+  streetlamp: prop('streetlamp', 30, 108.5, 18, 'assets/props/streetlamp.png'),
+  noticeboard: prop('noticeboard', 60, 53, 56, 'assets/props/noticeboard.png'),
+  bush: prop('bush', 60, 25.5, 62, 'assets/props/bush.png'),
+  rocks: prop('rocks', 60, 32.5, 60, 'assets/props/rocks.png'),
+  drinking: prop('drinking', 22, 40, 24, 'assets/props/drinking.png'),
+  sculpture: prop('sculpture', 40, 89, 44, 'assets/props/sculpture.png'),
 } as const;
 
 export type PropKind = keyof typeof PROP_ART;
