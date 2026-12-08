@@ -38,12 +38,17 @@ export function ensureCharacterTexture(scene: Phaser.Scene, spec: CharacterSprit
   }
 }
 
-/** 로드되지 않은(아직 제작 전인) 리소스를 임시 도형으로 채운다. */
-export function ensurePlaceholderTextures(scene: Phaser.Scene) {
-  canvasTexture(scene, CAMPUS_MAP.background.textureKey, CAMPUS_MAP.width, CAMPUS_MAP.height, (ctx) => {
-    paintGround(ctx, CAMPUS_MAP);
-    BUILDINGS.forEach((b) => paintBuildingApron(ctx, b));
-  });
+/**
+ * 로드되지 않은(아직 제작 전인) 리소스를 임시 도형으로 채운다.
+ * needGround: 바닥을 재질 타일로 그릴 수 없을 때만 맵 크기의 임시 바닥 캔버스를 만든다 (메모리 절약).
+ */
+export function ensurePlaceholderTextures(scene: Phaser.Scene, needGround = true) {
+  if (needGround) {
+    canvasTexture(scene, CAMPUS_MAP.background.textureKey, CAMPUS_MAP.width, CAMPUS_MAP.height, (ctx) => {
+      paintGround(ctx, CAMPUS_MAP);
+      BUILDINGS.forEach((b) => paintBuildingApron(ctx, b, CAMPUS_MAP.groundStyle.buildingApron));
+    });
+  }
   for (const b of BUILDINGS) {
     canvasTexture(scene, b.visual.textureKey, b.visual.width, b.visual.height, (ctx) => paintBuilding(ctx, b));
   }

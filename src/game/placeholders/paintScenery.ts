@@ -1,4 +1,4 @@
-import type { BuildingDef, MapDef } from '../../core/types';
+import type { BuildingDef, MapDef, Rect } from '../../core/types';
 import { shade } from './paintCharacter';
 
 /**
@@ -95,10 +95,10 @@ export function paintGround(ctx: CanvasRenderingContext2D, map: MapDef) {
 }
 
 /** 지면 위 건물 앞 보행로 (입구 → 큰길) */
-export function paintBuildingApron(ctx: CanvasRenderingContext2D, b: BuildingDef) {
-  const x = b.anchor.x + b.entrance.x - 30;
+export function paintBuildingApron(ctx: CanvasRenderingContext2D, b: BuildingDef, apron: Rect | null) {
+  if (!apron) return;
   ctx.fillStyle = COLORS.walkway;
-  ctx.fillRect(x, b.anchor.y - 6, 60, 60);
+  ctx.fillRect(b.anchor.x + b.entrance.x + apron.x, b.anchor.y + apron.y, apron.width, apron.height);
 }
 
 /**

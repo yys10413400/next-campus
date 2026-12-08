@@ -1,4 +1,4 @@
-import type { GroundRect, MapDef, ObstacleDef } from '../core/types';
+import type { GroundRect, GroundStyle, MapDef, ObstacleDef } from '../core/types';
 import { BUILDINGS } from './buildings';
 
 /**
@@ -23,6 +23,35 @@ const ground: GroundRect[] = [
   // 연못
   { kind: 'water', x: 1250, y: 1220, width: 180, height: 110 },
 ];
+
+/**
+ * 바닥 재질 (렌더 그림체, 2배 해상도 이미지를 반복해서 깐다 — docs/ASSET_GUIDE.md).
+ * 불투명 재질은 용량이 작은 WebP, 투명도가 필요한 연석은 PNG.
+ * 배치 좌표는 위 ground 배열이 정하고, 여기서는 재질 이미지와 타일 크기만 정한다.
+ * 이미지가 하나라도 없으면 임시 바닥(코드로 그린 그림)을 쓴다.
+ */
+const surface = (name: string, tile: number, tileH = tile, ext = 'webp') => ({
+  textureKey: `ground-${name}`,
+  src: `assets/maps/ground/${name}.${ext}`,
+  tileWidth: tile,
+  tileHeight: tileH,
+});
+
+const groundStyle: GroundStyle = {
+  surfaces: {
+    grass: surface('grass', 512),
+    road: surface('road', 256),
+    walkway: surface('walkway', 128), // 블록 32×16 (표시 기준)
+    plaza: surface('plaza', 256),
+    water: surface('water', 256),
+    edge: surface('edge', 256, 16, 'png'), // 그림자 투명도가 있어 PNG
+  },
+  edgedKinds: ['road', 'plaza', 'water'],
+  edgeWidth: 10,
+  roadCenterLine: { color: 0xffffff, alpha: 0.85, width: 3, dash: 24, gap: 20 },
+  // 입구 → 큰길 보행로 (임시 바닥의 건물 앞 보행로와 같은 위치)
+  buildingApron: { x: -30, y: -6, width: 60, height: 60 },
+};
 
 let treeN = 0;
 const tree = (x: number, y: number): ObstacleDef => ({
@@ -70,6 +99,7 @@ export const CAMPUS_MAP: MapDef = {
   spawn: { x: 1200, y: 1000 },
   walkPadding: 24,
   ground,
+  groundStyle,
   obstacles,
   buildingIds: BUILDINGS.map((b) => b.id),
   npcs: [

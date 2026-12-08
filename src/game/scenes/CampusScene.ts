@@ -8,6 +8,7 @@ import { bus, touchInput, type InteractTarget } from '../../core/events';
 import type { AvatarDef, Direction, ObstacleDef, Rect, Vec2 } from '../../core/types';
 import { ensurePlaceholderTextures, PROP_TEXTURES } from '../placeholders';
 import { animKey, registerCharacterAnims } from '../systems/characterAnims';
+import { canUseTiledGround, drawTiledGround } from '../systems/groundRenderer';
 import { resolveMovement } from '../systems/movement';
 
 export interface CampusSceneData {
@@ -55,6 +56,7 @@ export class CampusScene extends Phaser.Scene {
       console.warn(`[NEXT CAMPUS] 리소스를 불러오지 못해 임시 도형을 씁니다: ${file.key} (${file.src})`);
     });
     if (CAMPUS_MAP.background.src) this.load.image(CAMPUS_MAP.background.textureKey, CAMPUS_MAP.background.src);
+    for (const s of Object.values(CAMPUS_MAP.groundStyle.surfaces)) if (s.src) this.load.image(s.textureKey, s.src);
     for (const b of BUILDINGS) if (b.visual.src) this.load.image(b.visual.textureKey, b.visual.src);
     for (const s of [...AVATARS.map((a) => a.sprite), NPC_SPRITE.sprite]) {
       if (s.src) this.load.spritesheet(s.textureKey, s.src, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
@@ -62,14 +64,20 @@ export class CampusScene extends Phaser.Scene {
   }
 
   create() {
-    ensurePlaceholderTextures(this);
+    // 바닥: 맵 한 장 이미지 > 재질 타일 > 임시 바닥 순으로 쓴다
+    const useTiles = !this.textures.exists(CAMPUS_MAP.background.textureKey) && canUseTiledGround(this, CAMPUS_MAP);
+    ensurePlaceholderTextures(this, !useTiles);
     for (const a of AVATARS) registerCharacterAnims(this, a.sprite);
     registerCharacterAnims(this, NPC_SPRITE.sprite);
 
     const map = CAMPUS_MAP;
 
-    // 땅 (맵 이미지 또는 임시 배경). 이미지 크기와 상관없이 맵 크기에 맞춘다.
-    this.add.image(0, 0, map.background.textureKey).setOrigin(0, 0).setDisplaySize(map.width, map.height).setDepth(DEPTH_GROUND);
+    // 땅. 맵 이미지·임시 배경은 이미지 크기와 상관없이 맵 크기에 맞춘다.
+    if (useTiles) {
+      drawTiledGround(this, map, map.buildingIds.map((id) => BUILDINGS.find((b) => b.id === id)).filter((b) => !!b), DEPTH_GROUND);
+    } else {
+      this.add.image(0, 0, map.background.textureKey).setOrigin(0, 0).setDisplaySize(map.width, map.height).setDepth(DEPTH_GROUND);
+    }
 
     const blockers: Phaser.GameObjects.Zone[] = [];
     const addBlocker = (anchor: Vec2, r: Rect) => {

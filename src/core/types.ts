@@ -131,6 +131,32 @@ export interface GroundRect extends Rect {
   kind: 'road' | 'walkway' | 'plaza' | 'lawn' | 'water';
 }
 
+/** 바닥 재질 종류. lawn 영역은 grass 재질로 그린다. edge = 도로·광장·연못 가장자리 연석 띠 */
+export type SurfaceKind = 'grass' | 'road' | 'walkway' | 'plaza' | 'water' | 'edge';
+
+/** 반복해서 까는 바닥 재질 텍스처 */
+export interface SurfaceTexture {
+  textureKey: string;
+  /** public 기준 경로 (앞에 / 없이). null 이면 임시 바닥을 쓴다 */
+  src: string | null;
+  /** 타일 한 장이 월드에서 차지하는 크기 (표시 기준 px). 파일은 보통 이 크기의 2배 */
+  tileWidth: number;
+  tileHeight: number;
+}
+
+/** 재질 타일로 바닥을 그릴 때의 설정 */
+export interface GroundStyle {
+  surfaces: Record<SurfaceKind, SurfaceTexture>;
+  /** 가장자리 연석을 두를 영역 종류 */
+  edgedKinds: GroundRect['kind'][];
+  /** 연석 띠 두께 (월드 px). 영역 바깥쪽에 그린다 */
+  edgeWidth: number;
+  /** 도로 가운데 점선 */
+  roadCenterLine: { color: number; alpha: number; width: number; dash: number; gap: number } | null;
+  /** 건물 입구 앞 보행로 (건물 anchor 기준 사각형) */
+  buildingApron: Rect | null;
+}
+
 export interface MapDef {
   id: string;
   name: string;
@@ -141,6 +167,8 @@ export interface MapDef {
   /** 맵 가장자리에서 이동 불가 여백 */
   walkPadding: number;
   ground: GroundRect[];
+  /** 바닥 재질 타일 설정. 모든 재질 이미지가 있으면 background 대신 이것으로 바닥을 그린다 */
+  groundStyle: GroundStyle;
   obstacles: ObstacleDef[];
   buildingIds: string[];
   npcs: NpcDef[];
