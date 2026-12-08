@@ -1,5 +1,6 @@
 import type { Grade, MissionDef } from '../../core/types';
 import { AI_LAB_MISSIONS } from './ai-lab';
+import { CHALLENGE_CENTER_MISSIONS } from './challenge-center';
 import { CODING_LAB_MISSIONS } from './coding-lab';
 import { MEDIA_CENTER_MISSIONS } from './media-center';
 
@@ -33,7 +34,7 @@ export const EXAMPLE_MISSION: MissionDef = {
   runner: { type: 'steps' },
 };
 
-const REGISTRY: MissionDef[] = [...AI_LAB_MISSIONS, ...CODING_LAB_MISSIONS, ...MEDIA_CENTER_MISSIONS];
+const REGISTRY: MissionDef[] = [...AI_LAB_MISSIONS, ...CODING_LAB_MISSIONS, ...MEDIA_CENTER_MISSIONS, ...CHALLENGE_CENTER_MISSIONS];
 
 export function getMissions(filter?: { buildingId?: string; grade?: Grade }): MissionDef[] {
   return REGISTRY.filter(

@@ -1,4 +1,5 @@
 import type { MissionVisual as Visual, RobotGrid as Grid, RobotDir } from '../../core/types';
+import { COMMAND_LABEL } from './robotSim';
 
 const DIR_ROT: Record<RobotDir, number> = { up: -90, right: 0, down: 90, left: 180 };
 
@@ -94,6 +95,74 @@ export default function MissionVisual({ visual }: { visual: Visual }) {
             <div className="ai-chat-bubble">{visual.answer}</div>
           </div>
           {visual.note && <p className="news-note">{visual.note}</p>}
+        </div>
+      );
+    case 'robot-code':
+      return (
+        <div className="robot-code">
+          <RobotGridView grid={visual.grid} />
+          <div className="code-listing" aria-label="로봇에게 준 프로그램">
+            {visual.repeat ? <div className="code-loop-head">🔁 {visual.repeat}번 반복</div> : null}
+            <ol className={visual.repeat ? 'in-loop' : ''}>
+              {visual.program.map((c, i) => (
+                <li key={i}>
+                  <span aria-hidden="true">{COMMAND_LABEL[c].icon}</span> {COMMAND_LABEL[c].text}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      );
+    case 'bit-cards': {
+      const n = visual.bits.length;
+      return (
+        <div className="bit-cards" role="img" aria-label={`점 카드 ${n}장: ${visual.bits.map((b, i) => `${2 ** (n - 1 - i)}점 카드 ${b ? '앞면' : '뒷면'}`).join(', ')}`}>
+          {visual.bits.map((b, i) => {
+            const dots = 2 ** (n - 1 - i);
+            return (
+              <div key={i} className={`bit-card${b ? ' is-up' : ' is-down'}`}>
+                <div className="bit-dots" aria-hidden="true">
+                  {b ? Array.from({ length: dots }, (_, k) => <i key={k} />) : null}
+                </div>
+                <b className="bit-num">{b ? dots : '뒷면'}</b>
+                <span className="bit-digit">{b}</span>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+    case 'pixels': {
+      const showImage = visual.showImage !== false;
+      const cols = visual.rows[0]?.length ?? 0;
+      return (
+        <div className="pixel-wrap">
+          {showImage && (
+            <div className="pixel-grid" role="img" aria-label="0과 1로 칠한 픽셀 그림" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+              {visual.rows.flatMap((r, y) => [...r].map((c, x) => <i key={`${x}-${y}`} className={c === '1' ? 'on' : ''} />))}
+            </div>
+          )}
+          {visual.showCode && (
+            <ol className="pixel-code" aria-label="한 줄씩 적은 숫자">
+              {visual.rows.map((r, y) => (
+                <li key={y}>{r.split('').join(' ')}</li>
+              ))}
+            </ol>
+          )}
+        </div>
+      );
+    }
+    case 'card':
+      return (
+        <div className="info-card">
+          {visual.title && <div className="info-card-title">{visual.title}</div>}
+          <ul>
+            {visual.lines.map((l, i) => (
+              <li key={i} style={{ paddingLeft: `${(l.indent ?? 0) * 1.6}em` }}>
+                {l.text}
+              </li>
+            ))}
+          </ul>
         </div>
       );
   }

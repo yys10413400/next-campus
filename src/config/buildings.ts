@@ -58,6 +58,7 @@ export const BUILDINGS: BuildingDef[] = [
       ['classify', 'AI 데이터 분류와 학습 실험', 'ai-real', true],
       ['wrong-answer', 'AI의 잘못된 답변 찾기', 'rule-sim', true],
       ['bias', '데이터 편향 이해하기', 'rule-sim', true],
+      ['decision-tree', '스무고개 AI (의사결정나무)', 'rule-sim', true],
     ]),
     'assets/buildings/ai-lab.png',
     {
@@ -75,9 +76,9 @@ export const BUILDINGS: BuildingDef[] = [
   building('coding-lab', '코딩 연구소', '코딩', '블록코딩부터 게임 만들기까지, 생각을 코드로 옮기는 곳이에요.', '#1f9e8f', { x: 918, y: 570 },
     planned([
       ['blocks', '블록코딩'],
-      ['algorithm', '알고리즘'],
+      ['algorithm', '알고리즘', 'rule-sim', true],
       ['if-loop', '조건문과 반복문', 'rule-sim', true],
-      ['debugging', '디버깅'],
+      ['debugging', '디버깅', 'rule-sim', true],
       ['game-making', '게임 제작'],
       ['external-apps', '교육용 코딩 웹앱 연결'],
     ]),
@@ -135,7 +136,7 @@ export const BUILDINGS: BuildingDef[] = [
     planned([
       ['escape', '디지털 방탈출'],
       ['logic', '논리력 미션'],
-      ['cipher', '암호 해독'],
+      ['cipher', '암호 해독 (0과 1)', 'rule-sim', true],
       ['problem-solving', '문제 해결'],
       ['coop', '협동 미션'],
     ]),

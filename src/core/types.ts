@@ -247,7 +247,15 @@ export type MissionVisual =
   /** 단톡방·SNS 메시지 한 개 */
   | { kind: 'message'; from: string; text: string }
   /** AI 챗봇과 나눈 지어낸 대화 한 번 (질문 → AI 답) */
-  | { kind: 'ai-chat'; ask: string; answer: string; note?: string };
+  | { kind: 'ai-chat'; ask: string; answer: string; note?: string }
+  /** 로봇 격자 + 그 아래 프로그램(명령 목록). 디버깅 문제에서 '어디가 틀렸나' 볼 때 */
+  | { kind: 'robot-code'; grid: RobotGrid; program: RobotCommand[]; repeat?: number }
+  /** 점 카드(이진수): 왼쪽부터 16·8·4·2·1 처럼 2배씩 줄어드는 카드. 1 = 앞면(점 보임), 0 = 뒷면 */
+  | { kind: 'bit-cards'; bits: (0 | 1)[] }
+  /** 0·1 로 만든 픽셀 그림. rows 의 각 글자 '1' = 칠한 칸, '0' = 빈칸. showCode 면 옆에 숫자도 보여 준다 */
+  | { kind: 'pixels'; rows: string[]; showCode?: boolean; showImage?: boolean }
+  /** 글 카드: 제목 + 여러 줄 (의사결정나무 질문표, 목록 등). 줄 앞 칸 수(indent)로 들여쓰기 */
+  | { kind: 'card'; title?: string; lines: { text: string; indent?: number }[] };
 
 /** AI 학습 실험에 쓰는 예시 한 개의 모양 (그림은 데이터로 그린다 — 이미지 파일 없음) */
 export interface AiSampleLook {

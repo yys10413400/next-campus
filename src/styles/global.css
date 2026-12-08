@@ -2201,3 +2201,141 @@ button.code-block:active:not(:disabled) {
     padding: var(--space-5);
   }
 }
+
+/* 디버깅: 격자 + 프로그램 */
+.robot-code {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+.robot-code .robot-grid {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.robot-code .code-listing {
+  flex: 0 0 auto;
+  font-size: var(--fs-s);
+  padding: var(--space-3);
+}
+.code-listing {
+  background: #17324d;
+  color: #f4f6f7;
+  border-radius: var(--radius-m);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-m);
+}
+.code-loop-head {
+  font-weight: 700;
+  color: #f2c94c;
+  margin-bottom: var(--space-1);
+}
+.code-listing ol {
+  margin: 0;
+  padding-left: 1.8em;
+  line-height: 1.8;
+}
+.code-listing ol.in-loop {
+  border-left: 3px solid #f2c94c;
+  margin-left: 6px;
+}
+.code-listing li::marker {
+  color: #9fb3c4;
+}
+
+/* 점 카드 (이진수) */
+.bit-cards {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.bit-card {
+  width: 74px;
+  min-height: 112px;
+  border-radius: 8px;
+  border: 2px solid #17324d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 6px;
+  background: var(--c-white);
+}
+.bit-card.is-down {
+  background: repeating-linear-gradient(45deg, #5d7a93 0 6px, #4e6a82 6px 12px);
+  color: #f4f6f7;
+}
+.bit-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  max-width: 60px;
+}
+.bit-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #17324d;
+}
+.bit-num {
+  font-size: var(--fs-s);
+}
+.bit-digit {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 0·1 픽셀 그림 */
+.pixel-wrap {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pixel-grid {
+  display: grid;
+  width: 200px;
+  border: 2px solid #17324d;
+  background: #17324d;
+  gap: 1px;
+}
+.pixel-grid i {
+  aspect-ratio: 1;
+  background: var(--c-white);
+}
+.pixel-grid i.on {
+  background: #17324d;
+}
+.pixel-code {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3) 2.4em;
+  background: #f4f6f7;
+  border: 1px solid #d5dde3;
+  border-radius: var(--radius-m);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-m);
+  line-height: 1.6;
+}
+
+/* 글 카드 (질문표·목록) */
+.info-card {
+  background: var(--c-white);
+  border: 1px solid #d5dde3;
+  border-left: 5px solid #3a7bd5;
+  border-radius: var(--radius-m);
+  padding: var(--space-3) var(--space-4);
+}
+.info-card-title {
+  font-weight: 800;
+  color: var(--c-navy-700);
+  margin-bottom: var(--space-2);
+}
+.info-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.8;
+}
