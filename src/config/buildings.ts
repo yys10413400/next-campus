@@ -84,14 +84,14 @@ export const BUILDINGS: BuildingDef[] = [
     ]),
     'assets/buildings/coding-lab.png',
     {
-      // 시안 오른쪽 청록 건물. 이미지 860×517 → 표시 430×258.5.
-      // 오른쪽 세로 큰길(x 1165) 때문에 AI 연구소보다 좁게, 연구소와 간격 43
+      // 둥근 건물: 오른쪽 곡면 유리 2층 + 왼쪽 낮은 날개 (AI 연구소의 반듯한 상자와 실루엣을 다르게).
+      // 이미지 860×507 → 표시 430×253.5. 오른쪽 세로 큰길(x 1165) 때문에 폭 430, AI 연구소와 간격 43
       width: 430,
-      height: 258.5,
+      height: 253.5,
       collision: { x: -212, y: -130, width: 424, height: 128 },
-      entrance: { x: 0, y: 22, radius: 70 },
-      exitPoint: { x: 0, y: 52 },
-      sign: { x: 0, y: -183.5, maxWidth: 110, fontSize: 20, color: '#0f5b54' },
+      entrance: { x: -4, y: 22, radius: 70 },
+      exitPoint: { x: -4, y: 52 },
+      sign: { x: -4, y: -132, maxWidth: 82, fontSize: 18, color: '#0f5b54' },
       apron: null,
     }),
   building('design-studio', '디자인 스튜디오', '디자인', '캐릭터, 로고, 포스터를 직접 디자인하는 곳이에요.', '#d9734e', { x: 1610, y: 600 },
