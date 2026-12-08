@@ -26,8 +26,21 @@ const ground: GroundRect[] = [
   // 코딩 연구소 앞: 화단 앞 판석 띠 + 큰길까지 판석 길
   { kind: 'plaza', x: 703, y: 570, width: 430, height: 14 },
   { kind: 'plaza', x: 848, y: 560, width: 140, height: 90 },
+  // 나머지 건물 앞: 화단 앞 판석 띠 + 문 앞에서 큰길까지 판석 길
+  { kind: 'plaza', x: 1260, y: 570, width: 420, height: 14 }, // 디자인 스튜디오
+  { kind: 'plaza', x: 1386, y: 560, width: 140, height: 90 },
+  { kind: 'plaza', x: 1750, y: 570, width: 420, height: 14 }, // 미디어 센터
+  { kind: 'plaza', x: 1916, y: 560, width: 140, height: 90 },
+  { kind: 'plaza', x: 190, y: 1560, width: 420, height: 14 }, // 챌린지 센터
+  { kind: 'plaza', x: 332, y: 1550, width: 140, height: 60 },
+  { kind: 'plaza', x: 670, y: 1560, width: 420, height: 14 }, // 크리에이터 갤러리
+  { kind: 'plaza', x: 810, y: 1550, width: 140, height: 60 },
+  { kind: 'plaza', x: 1260, y: 1560, width: 420, height: 14 }, // 마이 스튜디오
+  { kind: 'plaza', x: 1400, y: 1550, width: 140, height: 60 },
+  { kind: 'plaza', x: 1750, y: 1560, width: 420, height: 14 }, // 크리에이터 마켓
+  { kind: 'plaza', x: 1891, y: 1550, width: 140, height: 60 },
   // 연못
-  { kind: 'water', x: 1250, y: 1220, width: 180, height: 110 },
+  { kind: 'water', x: 1250, y: 1180, width: 180, height: 110 },
 ];
 
 /**
@@ -102,13 +115,12 @@ const obstacles: ObstacleDef[] = [
   bench('bench-3', 1010, 880),
   bench('bench-4', 1390, 880),
   planter('planter-1', 1200, 1080),
-  // 연못 (통과 불가)
-  { id: 'pond', kind: 'block', anchor: { x: 1340, y: 1330 }, collision: { x: -90, y: -110, width: 180, height: 110 } },
+  // 연못 (통과 불가) — 마이 스튜디오 뒤로 가리지 않게 40 위로
+  { id: 'pond', kind: 'block', anchor: { x: 1340, y: 1290 }, collision: { x: -90, y: -110, width: 180, height: 110 } },
   // 가로수
   ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x) => tree(x, 790)),
   ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x) => tree(x, 1230)),
   ...[200, 440, 940, 1460, 1960, 2200].map((x) => tree(x, 220)),
-  ...[1040, 1090, 1840].map((x) => tree(x, 1420)),
 ];
 
 export const CAMPUS_MAP: MapDef = {
