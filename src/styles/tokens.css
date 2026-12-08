@@ -1,0 +1,41 @@
+/* 임시 디자인 토큰 — docs/DESIGN_SYSTEM.md 와 함께 관리. 최종 UI 확정 시 값만 교체한다. */
+:root {
+  --c-white: #ffffff;
+  --c-paper: #f4f6f7;
+  --c-navy-900: #0c1f33;
+  --c-navy-800: #12283f;
+  --c-navy-700: #17324d;
+  --c-navy-500: #3a5470;
+  --c-teal-600: #1f8a82;
+  --c-teal-500: #2aa198;
+  --c-teal-300: #8fd3cc;
+  --c-text: #0f2133;
+  --c-text-muted: #51657a;
+  --c-text-on-dark: #f1f6f9;
+  --c-text-on-dark-muted: #b4c3d1;
+  --c-gold: #e2b33c;
+  --c-danger: #c2403d;
+  --c-focus: #ffd166;
+
+  --panel-bg: rgba(12, 31, 51, 0.88);
+  --panel-border: rgba(143, 211, 204, 0.35);
+
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --font: Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --fs-s: 14px;
+  --fs-m: 16px;
+  --fs-l: 20px;
+  --fs-xl: 28px;
+  --fs-display: 56px;
+
+  --shadow-panel: 0 6px 20px rgba(8, 20, 34, 0.28);
+  --touch-min: 44px;
+}

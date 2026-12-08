@@ -1,0 +1,223 @@
+/**
+ * NEXT CAMPUS 공통 데이터 타입.
+ * 서버(Supabase 등)로 옮길 때도 이 타입을 기준으로 테이블을 설계한다.
+ * id 는 모두 문자열(slug 또는 uuid)로 통일한다.
+ */
+
+export type Grade = 4 | 5 | 6;
+
+export type Direction = 'down' | 'left' | 'right' | 'up';
+
+export interface Vec2 {
+  x: number;
+  y: number;
+}
+
+/** 축 정렬 사각형. 기준점(anchor)으로부터의 상대 좌표로 쓰일 때가 많다. */
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+// ───────── 학생 ─────────
+
+/** 학생 프로필 — 실명, 생년월일, 연락처 등 개인정보는 저장하지 않는다. */
+export interface StudentProfile {
+  schemaVersion: number;
+  /** 기기에서 만든 임의 id. 서버 연동 시 서버 발급 id 로 교체 */
+  id: string;
+  nickname: string;
+  grade: Grade;
+  avatarId: string;
+  /** 활동 경험치 — 레벨 계산에만 사용 (능력 평가 아님) */
+  xp: number;
+  /** 꾸미기 아이템 구매용 가상 코인 — 현금 결제 없음 */
+  coins: number;
+  /** 추후 학급 입장 코드로 연결 */
+  classCode: string | null;
+  visitedBuildings: string[];
+  /** 마지막으로 서 있던 캠퍼스 위치 (발 기준) */
+  lastPosition: Vec2 | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ───────── 캐릭터 ─────────
+
+export interface AnimationSpec {
+  /** 이 애니메이션이 스프라이트시트 한 줄에서 시작하는 열 번호 */
+  startColumn: number;
+  frames: number;
+  frameRate: number;
+  repeat: number; // -1 = 무한 반복
+}
+
+export interface CharacterSpriteSpec {
+  textureKey: string;
+  /** 최종 스프라이트시트 경로. null 이면 임시 도형 캐릭터를 자동 생성 */
+  src: string | null;
+  frameWidth: number;
+  frameHeight: number;
+  /** 화면 표시 배율 (이미지 해상도와 화면 크기를 분리) */
+  displayScale: number;
+  /** 방향별 스프라이트시트 행 번호 */
+  rows: Record<Direction, number>;
+  animations: {
+    idle: AnimationSpec;
+    walk: AnimationSpec;
+  };
+  /** 발 위치를 기준점으로 쓰는 충돌 박스 (월드 픽셀) */
+  footBody: { width: number; height: number };
+}
+
+export interface AvatarDef {
+  id: string;
+  name: string;
+  /** 임시 캐릭터 색상 (최종 리소스가 오면 sprite.src 로 대체) */
+  placeholderColors: { top: string; bottom: string; hair: string };
+  sprite: CharacterSpriteSpec;
+}
+
+// ───────── 건물 ─────────
+
+export interface BuildingActivity {
+  id: string;
+  title: string;
+  /** 'ai-real' = 브라우저 ML 등 실제 AI, 'rule-sim' = 규칙 기반 시뮬레이션, 'none' = 해당 없음 */
+  aiKind?: 'ai-real' | 'rule-sim' | 'none';
+  status: 'planned' | 'available';
+}
+
+export interface BuildingDef {
+  id: string;
+  name: string;
+  shortName: string;
+  description: string;
+  /** 건물별 보조 색상 */
+  themeColor: string;
+  /** 지면 기준점 = 건물 정면 아랫변의 가운데 (월드 좌표) */
+  anchor: Vec2;
+  visual: {
+    textureKey: string;
+    src: string | null;
+    /** 화면에 그릴 크기. 충돌 영역과 별개 */
+    width: number;
+    height: number;
+  };
+  /** anchor 기준 상대 좌표. 실제로 막히는 영역 */
+  collision: Rect;
+  /** anchor 기준 상대 좌표. 이 점 근처에서 상호작용 버튼 표시 */
+  entrance: { x: number; y: number; radius: number };
+  /** 건물에서 나왔을 때 캐릭터가 설 위치 (anchor 기준) */
+  exitPoint: Vec2;
+  enabled: boolean;
+  activities: BuildingActivity[];
+}
+
+// ───────── 맵 ─────────
+
+export interface ObstacleDef {
+  id: string;
+  kind: 'tree' | 'bench' | 'lamp' | 'planter' | 'screen' | 'block';
+  /** 지면 기준점 (발 위치와 같은 개념) */
+  anchor: Vec2;
+  /** anchor 기준 충돌 영역 */
+  collision: Rect;
+}
+
+export interface GroundRect extends Rect {
+  kind: 'road' | 'walkway' | 'plaza' | 'lawn' | 'water';
+}
+
+export interface MapDef {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  background: { textureKey: string; src: string | null };
+  spawn: Vec2;
+  /** 맵 가장자리에서 이동 불가 여백 */
+  walkPadding: number;
+  ground: GroundRect[];
+  obstacles: ObstacleDef[];
+  buildingIds: string[];
+  npcs: NpcDef[];
+}
+
+export interface NpcDef {
+  id: string;
+  name: string;
+  anchor: Vec2;
+  dialogue: string[];
+}
+
+// ───────── 미션·보상 (v0.1 에서는 데이터 구조만) ─────────
+
+export interface MissionReward {
+  xp: number;
+  coins: number;
+  itemIds?: string[];
+  badgeId?: string;
+}
+
+export interface MissionDef {
+  id: string;
+  buildingId: string;
+  grades: Grade[];
+  title: string;
+  summary: string;
+  /** 학생이 혼자 읽고 따라 할 수 있는 단계별 안내 */
+  steps: string[];
+  reward: MissionReward;
+  /** 활동 실행 방식: 내장 모듈 또는 외부 교육용 웹앱 */
+  runner:
+    | { type: 'module'; moduleId: string }
+    | { type: 'external'; url: string; openIn: 'iframe' | 'newTab' };
+}
+
+export interface MissionProgress {
+  missionId: string;
+  status: 'not-started' | 'in-progress' | 'completed';
+  startedAt?: string;
+  completedAt?: string;
+}
+
+export interface ItemDef {
+  id: string;
+  category: 'outfit' | 'accessory' | 'furniture' | 'device' | 'special' | 'seasonal';
+  name: string;
+  price: number;
+  iconKey: string;
+  iconSrc: string | null;
+}
+
+export interface InventoryEntry {
+  itemId: string;
+  count: number;
+  acquiredAt: string;
+}
+
+export interface BadgeDef {
+  id: string;
+  name: string;
+  description: string;
+  iconSrc: string | null;
+}
+
+export interface ArtworkMeta {
+  id: string;
+  ownerId: string;
+  title: string;
+  buildingId: string;
+  createdAt: string;
+  status: 'draft' | 'submitted' | 'approved';
+}
+
+export interface StudioPlacement {
+  itemId: string;
+  x: number;
+  y: number;
+  layer: 'floor' | 'wall' | 'furniture';
+}

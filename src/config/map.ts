@@ -1,0 +1,88 @@
+import type { GroundRect, MapDef, ObstacleDef } from '../core/types';
+import { BUILDINGS } from './buildings';
+
+/**
+ * 캠퍼스 맵 데이터. 맵 이미지(background.src)를 바꿔도 이 파일의 좌표만 맞추면 된다.
+ * 좌표 단위: 월드 픽셀. (0,0) = 맵 왼쪽 위.
+ */
+
+const W = 2400;
+const H = 1800;
+
+const ground: GroundRect[] = [
+  // 큰길
+  { kind: 'road', x: 80, y: 650, width: W - 160, height: 70 },
+  { kind: 'road', x: 80, y: 1610, width: W - 160, height: 70 },
+  { kind: 'road', x: 1165, y: 120, width: 70, height: H - 200 },
+  { kind: 'road', x: 80, y: 650, width: 70, height: 1030 },
+  { kind: 'road', x: W - 150, y: 650, width: 70, height: 1030 },
+  // 중앙 동서 보행로
+  { kind: 'walkway', x: 150, y: 905, width: W - 300, height: 50 },
+  // 중앙 광장
+  { kind: 'plaza', x: 930, y: 760, width: 540, height: 380 },
+  // 연못
+  { kind: 'water', x: 1250, y: 1220, width: 180, height: 110 },
+];
+
+let treeN = 0;
+const tree = (x: number, y: number): ObstacleDef => ({
+  id: `tree-${++treeN}`,
+  kind: 'tree',
+  anchor: { x, y },
+  collision: { x: -14, y: -12, width: 28, height: 14 },
+});
+const bench = (id: string, x: number, y: number): ObstacleDef => ({
+  id,
+  kind: 'bench',
+  anchor: { x, y },
+  collision: { x: -36, y: -14, width: 72, height: 16 },
+});
+const planter = (id: string, x: number, y: number): ObstacleDef => ({
+  id,
+  kind: 'planter',
+  anchor: { x, y },
+  collision: { x: -40, y: -30, width: 80, height: 32 },
+});
+
+const obstacles: ObstacleDef[] = [
+  // 광장 대형 디지털 전광판
+  { id: 'plaza-screen', kind: 'screen', anchor: { x: 1200, y: 820 }, collision: { x: -130, y: -20, width: 260, height: 22 } },
+  bench('bench-1', 1010, 1060),
+  bench('bench-2', 1390, 1060),
+  bench('bench-3', 1010, 880),
+  bench('bench-4', 1390, 880),
+  planter('planter-1', 1200, 1080),
+  // 연못 (통과 불가)
+  { id: 'pond', kind: 'block', anchor: { x: 1340, y: 1330 }, collision: { x: -90, y: -110, width: 180, height: 110 } },
+  // 가로수
+  ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x) => tree(x, 790)),
+  ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x) => tree(x, 1230)),
+  ...[200, 440, 940, 1460, 1960, 2200].map((x) => tree(x, 220)),
+  ...[1040, 1090, 1840].map((x) => tree(x, 1420)),
+];
+
+export const CAMPUS_MAP: MapDef = {
+  id: 'campus-main',
+  name: '넥스트 캠퍼스',
+  width: W,
+  height: H,
+  background: { textureKey: 'map-campus', src: null },
+  spawn: { x: 1200, y: 1000 },
+  walkPadding: 24,
+  ground,
+  obstacles,
+  buildingIds: BUILDINGS.map((b) => b.id),
+  npcs: [
+    {
+      id: 'guide',
+      name: '캠퍼스 안내원 하늘',
+      anchor: { x: 1080, y: 990 },
+      dialogue: [
+        '넥스트 캠퍼스에 온 걸 환영해요!',
+        '키보드 방향키나 W·A·S·D로 걸을 수 있어요. 태블릿에서는 왼쪽 아래 조이스틱을 쓰세요.',
+        '건물 입구 가까이 가면 "들어가기" 버튼이 나타나요.',
+        '지금은 캠퍼스를 짓는 중이라 건물 안 활동은 곧 열릴 예정이에요.',
+      ],
+    },
+  ],
+};

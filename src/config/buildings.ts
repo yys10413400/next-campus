@@ -1,0 +1,119 @@
+import type { BuildingActivity, BuildingDef, Vec2 } from '../core/types';
+
+/**
+ * 캠퍼스 건물 목록.
+ * - 이름·설명·활동 목록은 언제든 바뀔 수 있으므로 여기서만 관리한다.
+ * - anchor: 건물 정면 아랫변 가운데 (월드 좌표). 모든 상대 좌표의 기준점.
+ * - visual 과 collision 은 일부러 분리되어 있다. 이미지를 바꿔도 충돌 영역은 그대로.
+ * - 새 건물 추가: 아래 배열에 항목을 넣고 config/map.ts 의 buildingIds 에 id 를 추가한다.
+ */
+
+const STD = {
+  visual: { width: 300, height: 280 },
+  collision: { x: -140, y: -150, width: 280, height: 150 },
+  entrance: { x: 0, y: 14, radius: 70 },
+  exitPoint: { x: 0, y: 48 },
+};
+
+const planned = (items: [string, string, BuildingActivity['aiKind']?][]): BuildingActivity[] =>
+  items.map(([id, title, aiKind]) => ({ id, title, aiKind, status: 'planned' }));
+
+function building(
+  id: string,
+  name: string,
+  shortName: string,
+  description: string,
+  themeColor: string,
+  anchor: Vec2,
+  activities: BuildingActivity[],
+): BuildingDef {
+  return {
+    id,
+    name,
+    shortName,
+    description,
+    themeColor,
+    anchor,
+    visual: { textureKey: `building-${id}`, src: null, ...STD.visual },
+    collision: { ...STD.collision },
+    entrance: { ...STD.entrance },
+    exitPoint: { ...STD.exitPoint },
+    enabled: true,
+    activities,
+  };
+}
+
+export const BUILDINGS: BuildingDef[] = [
+  building('ai-lab', 'AI 연구소', 'AI', '인공지능이 어떻게 배우고 판단하는지 실험하는 곳이에요.', '#3a7bd5', { x: 330, y: 600 },
+    planned([
+      ['prompt', '프롬프트 설계 미션', 'rule-sim'],
+      ['classify', 'AI 데이터 분류와 학습 실험', 'ai-real'],
+      ['image-recognition', 'AI 이미지 인식', 'ai-real'],
+      ['pose', '손동작·자세 인식', 'ai-real'],
+      ['wrong-answer', 'AI의 잘못된 답변 찾기', 'rule-sim'],
+      ['bias', '데이터 편향 이해하기', 'rule-sim'],
+      ['ai-project', 'AI 창작 프로젝트', 'none'],
+    ])),
+  building('coding-lab', '코딩 연구소', '코딩', '블록코딩부터 게임 만들기까지, 생각을 코드로 옮기는 곳이에요.', '#1f9e8f', { x: 790, y: 600 },
+    planned([
+      ['blocks', '블록코딩'],
+      ['algorithm', '알고리즘'],
+      ['if-loop', '조건문과 반복문'],
+      ['debugging', '디버깅'],
+      ['game-making', '게임 제작'],
+      ['external-apps', '교육용 코딩 웹앱 연결'],
+    ])),
+  building('design-studio', '디자인 스튜디오', '디자인', '캐릭터, 로고, 포스터를 직접 디자인하는 곳이에요.', '#d9734e', { x: 1610, y: 600 },
+    planned([
+      ['character', '캐릭터 디자인'],
+      ['color-layout', '색상과 레이아웃'],
+      ['logo', '로고 제작'],
+      ['poster', '포스터 제작'],
+      ['goods', '디지털 굿즈 제작'],
+    ])),
+  building('media-center', '미디어 센터', '미디어', '광고와 뉴스를 만들고, 정보를 비판적으로 읽는 곳이에요.', '#8a5cc7', { x: 2070, y: 600 },
+    planned([
+      ['ad', '광고 기획'],
+      ['news', '뉴스 제작'],
+      ['storyboard', '스토리보드'],
+      ['content', '디지털 콘텐츠 제작'],
+      ['fake-news', '가짜 뉴스 판별'],
+    ])),
+  building('challenge-center', '챌린지 센터', '챌린지', '방탈출과 암호 해독으로 문제 해결력을 겨루는 곳이에요.', '#c9a227', { x: 330, y: 1560 },
+    planned([
+      ['escape', '디지털 방탈출'],
+      ['logic', '논리력 미션'],
+      ['cipher', '암호 해독'],
+      ['problem-solving', '문제 해결'],
+      ['coop', '협동 미션'],
+    ])),
+  building('gallery', '크리에이터 갤러리', '갤러리', '친구들의 작품을 감상하고 응원하는 전시관이에요.', '#4f8f5a', { x: 790, y: 1560 },
+    planned([
+      ['exhibit', '학생 작품 전시'],
+      ['view', '친구 작품 감상'],
+      ['cheer', '칭찬과 응원'],
+      ['class-exhibit', '학급 공동 전시회'],
+    ])),
+  building('my-studio', '마이 스튜디오', '스튜디오', '나만의 작업실을 꾸미고 작품과 배지를 전시하는 곳이에요.', '#2c6e9b', { x: 1610, y: 1560 },
+    planned([
+      ['room', '개인 작업실'],
+      ['furniture', '가구·장비 배치'],
+      ['wallpaper', '벽지와 바닥 꾸미기'],
+      ['my-works', '내 작품 전시'],
+      ['trophies', '배지·트로피 진열'],
+      ['visit', '친구 방문 (추후)'],
+    ])),
+  building('market', '크리에이터 마켓', '마켓', '코인으로 의상, 가구, 장비를 구경하고 고르는 곳이에요.', '#c2566e', { x: 2070, y: 1560 },
+    planned([
+      ['outfit', '아바타 의상'],
+      ['accessory', '액세서리'],
+      ['furniture', '가구'],
+      ['devices', '컴퓨터·디지털 장비'],
+      ['special', '특별 아이템'],
+      ['seasonal', '시즌 한정 아이템'],
+    ])),
+];
+
+export function getBuilding(id: string): BuildingDef | undefined {
+  return BUILDINGS.find((b) => b.id === id);
+}

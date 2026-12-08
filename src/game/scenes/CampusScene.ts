@@ -1,0 +1,334 @@
+import Phaser from 'phaser';
+import { BUILDINGS } from '../../config/buildings';
+import { AVATARS, getAvatar } from '../../config/characters';
+import { GAME_CONFIG } from '../../config/game';
+import { CAMPUS_MAP } from '../../config/map';
+import { NPC_SPRITE } from '../../config/npcs';
+import { bus, touchInput, type InteractTarget } from '../../core/events';
+import type { AvatarDef, Direction, ObstacleDef, Rect, Vec2 } from '../../core/types';
+import { ensurePlaceholderTextures, PROP_TEXTURES } from '../placeholders';
+import { animKey, registerCharacterAnims } from '../systems/characterAnims';
+import { resolveMovement } from '../systems/movement';
+
+export interface CampusSceneData {
+  avatarId: string;
+  start: Vec2 | null;
+}
+
+interface Interactable {
+  target: InteractTarget;
+  point: Vec2;
+  radius: number;
+}
+
+/** 깊이(앞뒤) 규칙: 땅 < 그림자/바닥표시 < [발 y좌표 순서의 모든 세워진 물체] */
+const DEPTH_GROUND = -100000;
+const DEPTH_GROUND_DECAL = -90000;
+
+export class CampusScene extends Phaser.Scene {
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private playerShadow!: Phaser.GameObjects.Ellipse;
+  private avatar!: AvatarDef;
+  private facing: Direction = 'down';
+  private keys!: Record<'W' | 'A' | 'S' | 'D' | 'UP' | 'DOWN' | 'LEFT' | 'RIGHT', Phaser.Input.Keyboard.Key>;
+  private interactKeys: Phaser.Input.Keyboard.Key[] = [];
+  private locked = false;
+  private interactables: Interactable[] = [];
+  private currentTarget: InteractTarget | null = null;
+  private highlight!: Phaser.GameObjects.Ellipse;
+  private lastSentPos = { x: 0, y: 0 };
+  private posTimer = 0;
+  private unsubscribers: (() => void)[] = [];
+  private initData: CampusSceneData = { avatarId: AVATARS[0].id, start: null };
+
+  constructor() {
+    super('campus');
+  }
+
+  init(data: CampusSceneData) {
+    this.initData = data;
+  }
+
+  preload() {
+    // 최종 리소스 경로가 설정된 것만 불러온다. 실패하면 임시 도형으로 대체.
+    this.load.on('loaderror', (file: Phaser.Loader.File) => {
+      console.warn(`[NEXT CAMPUS] 리소스를 불러오지 못해 임시 도형을 씁니다: ${file.key} (${file.src})`);
+    });
+    if (CAMPUS_MAP.background.src) this.load.image(CAMPUS_MAP.background.textureKey, CAMPUS_MAP.background.src);
+    for (const b of BUILDINGS) if (b.visual.src) this.load.image(b.visual.textureKey, b.visual.src);
+    for (const s of [...AVATARS.map((a) => a.sprite), NPC_SPRITE.sprite]) {
+      if (s.src) this.load.spritesheet(s.textureKey, s.src, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
+    }
+  }
+
+  create() {
+    ensurePlaceholderTextures(this);
+    for (const a of AVATARS) registerCharacterAnims(this, a.sprite);
+    registerCharacterAnims(this, NPC_SPRITE.sprite);
+
+    const map = CAMPUS_MAP;
+
+    // 땅 (맵 이미지 또는 임시 배경). 이미지 크기와 상관없이 맵 크기에 맞춘다.
+    this.add.image(0, 0, map.background.textureKey).setOrigin(0, 0).setDisplaySize(map.width, map.height).setDepth(DEPTH_GROUND);
+
+    const blockers: Phaser.GameObjects.Zone[] = [];
+    const addBlocker = (anchor: Vec2, r: Rect) => {
+      const z = this.add.zone(anchor.x + r.x + r.width / 2, anchor.y + r.y + r.height / 2, r.width, r.height);
+      this.physics.add.existing(z, true);
+      blockers.push(z);
+    };
+
+    // 건물
+    for (const id of map.buildingIds) {
+      const b = BUILDINGS.find((x) => x.id === id);
+      if (!b) continue;
+      this.add
+        .ellipse(b.anchor.x + 8, b.anchor.y - 4, b.visual.width + 20, 34, 0x1b2a38, 0.16)
+        .setDepth(DEPTH_GROUND_DECAL);
+      this.add
+        .image(b.anchor.x, b.anchor.y, b.visual.textureKey)
+        .setOrigin(0.5, 1)
+        .setDisplaySize(b.visual.width, b.visual.height)
+        .setDepth(b.anchor.y);
+      this.add
+        .text(b.anchor.x, b.anchor.y - b.visual.height - 6, b.name, {
+          fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
+          fontSize: '20px',
+          fontStyle: 'bold',
+          color: '#ffffff',
+          backgroundColor: '#17324d',
+          padding: { x: 10, y: 5 },
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(b.anchor.y + 1);
+      addBlocker(b.anchor, b.collision);
+      const ep = { x: b.anchor.x + b.entrance.x, y: b.anchor.y + b.entrance.y };
+      this.add.rectangle(ep.x, ep.y + 8, 64, 14, 0x17324d, 0.25).setDepth(DEPTH_GROUND_DECAL);
+      this.interactables.push({ target: { kind: 'building', id: b.id, label: b.name }, point: ep, radius: b.entrance.radius });
+    }
+
+    // 소품·장애물
+    for (const o of map.obstacles) this.placeObstacle(o, addBlocker);
+
+    // NPC
+    for (const npc of map.npcs) {
+      this.add.ellipse(npc.anchor.x, npc.anchor.y, 30, 10, 0x1b2a38, 0.22).setDepth(DEPTH_GROUND_DECAL);
+      this.add
+        .sprite(npc.anchor.x, npc.anchor.y, NPC_SPRITE.sprite.textureKey)
+        .setOrigin(0.5, 1)
+        .setScale(NPC_SPRITE.sprite.displayScale)
+        .setDepth(npc.anchor.y)
+        .play(animKey(NPC_SPRITE.sprite.textureKey, 'idle', 'down'));
+      this.add
+        .text(npc.anchor.x, npc.anchor.y - NPC_SPRITE.sprite.frameHeight * NPC_SPRITE.sprite.displayScale - 4, npc.name, {
+          fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
+          fontSize: '14px',
+          color: '#17324d',
+          backgroundColor: '#ffffffdd',
+          padding: { x: 6, y: 3 },
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(npc.anchor.y + 1);
+      const fb = NPC_SPRITE.sprite.footBody;
+      addBlocker(npc.anchor, { x: -fb.width / 2, y: -fb.height, width: fb.width, height: fb.height });
+      this.interactables.push({ target: { kind: 'npc', id: npc.id, label: npc.name }, point: npc.anchor, radius: 64 });
+    }
+
+    // 상호작용 대상 강조 표시
+    this.highlight = this.add.ellipse(0, 0, 96, 30).setStrokeStyle(3, 0x2aa198, 0.9).setDepth(DEPTH_GROUND_DECAL + 1).setVisible(false);
+    this.tweens.add({ targets: this.highlight, scale: 1.12, alpha: 0.55, yoyo: true, repeat: -1, duration: 700 });
+
+    // 플레이어
+    this.avatar = getAvatar(this.initData.avatarId);
+    const start = this.validStart(this.initData.start) ?? map.spawn;
+    this.playerShadow = this.add.ellipse(start.x, start.y, 30, 10, 0x1b2a38, 0.25).setDepth(DEPTH_GROUND_DECAL);
+    this.player = this.physics.add.sprite(start.x, start.y, this.avatar.sprite.textureKey).setOrigin(0.5, 1);
+    this.applyAvatar(this.avatar);
+
+    this.physics.world.setBounds(map.walkPadding, map.walkPadding, map.width - map.walkPadding * 2, map.height - map.walkPadding * 2);
+    this.player.setCollideWorldBounds(true);
+    this.physics.add.collider(this.player, blockers);
+
+    // 카메라
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, map.width, map.height);
+    cam.setBackgroundColor('#9cc78a');
+    cam.startFollow(this.player, true, GAME_CONFIG.cameraLerp, GAME_CONFIG.cameraLerp, 0, 30);
+    this.applyZoom(this.scale.width);
+    this.scale.on('resize', (size: Phaser.Structs.Size) => this.applyZoom(size.width));
+
+    // 키보드 (스페이스·엔터는 HTML 버튼을 막지 않도록 capture 하지 않음)
+    const kb = this.input.keyboard!;
+    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT') as typeof this.keys;
+    this.interactKeys = GAME_CONFIG.interactKeys.map((k) => kb.addKey(k, false));
+
+    // UI 이벤트
+    this.unsubscribers.push(
+      bus.on('input:lock', (v) => {
+        this.locked = v;
+        if (v) this.stopPlayer();
+      }),
+      bus.on('building:exit', ({ buildingId }) => {
+        const b = BUILDINGS.find((x) => x.id === buildingId);
+        if (!b) return;
+        this.player.setPosition(b.anchor.x + b.exitPoint.x, b.anchor.y + b.exitPoint.y);
+        this.facing = 'down';
+        this.stopPlayer();
+        cam.centerOn(this.player.x, this.player.y);
+      }),
+      bus.on('avatar:change', ({ avatarId }) => this.applyAvatar(getAvatar(avatarId))),
+    );
+    const cleanup = () => {
+      this.unsubscribers.forEach((u) => u());
+      this.unsubscribers = [];
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+    this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
+
+    this.lastSentPos = { x: this.player.x, y: this.player.y };
+    bus.emit('game:ready');
+  }
+
+  private placeObstacle(o: ObstacleDef, addBlocker: (a: Vec2, r: Rect) => void) {
+    const shadow = (w: number) => this.add.ellipse(o.anchor.x, o.anchor.y, w, 12, 0x1b2a38, 0.18).setDepth(DEPTH_GROUND_DECAL);
+    const put = (key: string) => this.add.image(o.anchor.x, o.anchor.y, key).setOrigin(0.5, 1).setDepth(o.anchor.y);
+    switch (o.kind) {
+      case 'tree':
+        shadow(50);
+        put(PROP_TEXTURES.tree.key);
+        break;
+      case 'bench':
+        shadow(80);
+        put(PROP_TEXTURES.bench.key);
+        break;
+      case 'planter':
+        shadow(90);
+        put(PROP_TEXTURES.planter.key);
+        break;
+      case 'screen': {
+        shadow(220);
+        put(PROP_TEXTURES.screen.key);
+        const h = PROP_TEXTURES.screen.height;
+        const messages = ['NEXT CAMPUS', '오늘도 새로운 걸 만들어 봐요', '건물 입구에서 E 키 또는 들어가기 버튼', '캠퍼스 v0.1 프로토타입'];
+        const t = this.add
+          .text(o.anchor.x, o.anchor.y - h + 70, messages[0], {
+            fontFamily: 'Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif',
+            fontSize: '22px',
+            fontStyle: 'bold',
+            color: '#e8fbf8',
+            align: 'center',
+            wordWrap: { width: 250 },
+          })
+          .setOrigin(0.5, 0.5)
+          .setDepth(o.anchor.y + 1);
+        let i = 0;
+        this.time.addEvent({
+          delay: 4000,
+          loop: true,
+          callback: () => {
+            i = (i + 1) % messages.length;
+            t.setText(messages[i]);
+          },
+        });
+        break;
+      }
+      default:
+        break;
+    }
+    addBlocker(o.anchor, o.collision);
+  }
+
+  private applyAvatar(a: AvatarDef) {
+    this.avatar = a;
+    const s = a.sprite;
+    this.player.setTexture(s.textureKey);
+    this.player.setScale(s.displayScale);
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    const bw = s.footBody.width / s.displayScale;
+    const bh = s.footBody.height / s.displayScale;
+    body.setSize(bw, bh, false);
+    body.setOffset((s.frameWidth - bw) / 2, s.frameHeight - bh);
+    this.player.play(animKey(s.textureKey, 'idle', this.facing), true);
+  }
+
+  private validStart(p: Vec2 | null): Vec2 | null {
+    if (!p) return null;
+    const m = CAMPUS_MAP;
+    if (p.x < m.walkPadding || p.y < m.walkPadding || p.x > m.width - m.walkPadding || p.y > m.height - m.walkPadding) return null;
+    return p;
+  }
+
+  private applyZoom(width: number) {
+    this.cameras.main.setZoom(width < GAME_CONFIG.smallScreenWidth ? GAME_CONFIG.cameraZoomSmallScreen : GAME_CONFIG.cameraZoom);
+  }
+
+  private stopPlayer() {
+    this.player.setVelocity(0, 0);
+    this.player.play(animKey(this.avatar.sprite.textureKey, 'idle', this.facing), true);
+  }
+
+  update(_time: number, delta: number) {
+    if (!this.player) return;
+    let ix = 0;
+    let iy = 0;
+    if (!this.locked) {
+      const k = this.keys;
+      ix = (k.LEFT.isDown || k.A.isDown ? -1 : 0) + (k.RIGHT.isDown || k.D.isDown ? 1 : 0);
+      iy = (k.UP.isDown || k.W.isDown ? -1 : 0) + (k.DOWN.isDown || k.S.isDown ? 1 : 0);
+      if (ix === 0 && iy === 0 && touchInput.active) {
+        const mag = Math.hypot(touchInput.x, touchInput.y);
+        if (mag > GAME_CONFIG.joystickDeadZone) {
+          ix = touchInput.x;
+          iy = touchInput.y;
+        }
+      }
+    }
+
+    const m = resolveMovement(ix, iy, GAME_CONFIG.playerSpeed, this.facing);
+    this.player.setVelocity(m.vx, m.vy);
+    this.facing = m.dir;
+    const key = animKey(this.avatar.sprite.textureKey, m.moving ? 'walk' : 'idle', this.facing);
+    if (this.player.anims.currentAnim?.key !== key) this.player.play(key, true);
+
+    // 발 위치 기준 앞뒤 정렬
+    this.player.setDepth(this.player.y);
+    this.playerShadow.setPosition(this.player.x, this.player.y - 1);
+
+    this.updateInteraction();
+
+    if (!this.locked && this.currentTarget && this.interactKeys.some((k) => Phaser.Input.Keyboard.JustDown(k))) {
+      bus.emit('interact:key', this.currentTarget);
+    }
+
+    this.posTimer += delta;
+    if (this.posTimer > 1500) {
+      this.posTimer = 0;
+      if (Math.abs(this.player.x - this.lastSentPos.x) + Math.abs(this.player.y - this.lastSentPos.y) > 4) {
+        this.lastSentPos = { x: this.player.x, y: this.player.y };
+        bus.emit('player:position', this.lastSentPos);
+      }
+    }
+  }
+
+  private updateInteraction() {
+    let best: Interactable | null = null;
+    let bestD = Infinity;
+    for (const it of this.interactables) {
+      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, it.point.x, it.point.y);
+      if (d <= it.radius && d < bestD) {
+        best = it;
+        bestD = d;
+      }
+    }
+    const next = best?.target ?? null;
+    if (next?.id !== this.currentTarget?.id || next?.kind !== this.currentTarget?.kind) {
+      this.currentTarget = next;
+      bus.emit('interact:target', next);
+      if (best) {
+        this.highlight.setPosition(best.point.x, best.point.y + 6).setVisible(true);
+      } else {
+        this.highlight.setVisible(false);
+      }
+    }
+  }
+}
