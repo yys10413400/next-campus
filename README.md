@@ -6,6 +6,8 @@
 
 > 현재 버전: **v0.1 프로토타입** — 캠퍼스 이동·건물 출입 기반만 있으며, 실제 교육 활동은 아직 없습니다.
 
+**바로 실행:** https://yys10413400.github.io/next-campus/ (설치 없이 브라우저로 열기)
+
 ## 실행 방법
 
 필요한 것: [Node.js](https://nodejs.org) 20 이상 (개발 PC에만 필요. 학생 기기는 브라우저만 있으면 됨)
@@ -18,7 +20,8 @@ npm run preview  # 빌드 결과 미리보기
 ```
 
 - 충돌 영역 보기: 주소 뒤에 `?debug=1` (예: `http://localhost:5173/?debug=1`)
-- `dist/` 폴더를 Cloudflare Pages, GitHub Pages 등 무료 정적 호스팅에 올리면 그대로 동작합니다. (서버·DB 불필요)
+- `main` 브랜치에 push 하면 GitHub Actions(`.github/workflows/deploy.yml`)가 자동으로 빌드해 GitHub Pages 에 올립니다. (1분 안팎)
+- `dist/` 폴더는 Cloudflare Pages 등 다른 무료 정적 호스팅에 올려도 그대로 동작합니다. (서버·DB 불필요)
 
 ## 조작
 
