@@ -34,6 +34,9 @@ function tiled(scene: Phaser.Scene, map: MapDef, kind: SurfaceKind, r: Rect, dep
     .setDepth(depth);
 }
 
+/** 맵 바깥으로 더 까는 잔디 폭 (월드 px) */
+const GROUND_OVERSCAN = 400;
+
 const inside = (r: Rect, x: number, y: number) => x > r.x && x < r.x + r.width && y > r.y && y < r.y + r.height;
 
 /** 정렬된 표본 위치들을 연속 구간으로 묶는다 */
@@ -50,8 +53,9 @@ function runs(samples: number[], step: number): [number, number][] {
 export function drawTiledGround(scene: Phaser.Scene, map: MapDef, buildings: BuildingDef[], baseDepth: number) {
   const style = map.groundStyle;
 
-  // 1) 잔디 전체
-  tiled(scene, map, 'grass', { x: 0, y: 0, width: map.width, height: map.height }, baseDepth);
+  // 1) 잔디 전체. 원근으로 화면 위쪽 모서리에 맵 바깥이 보일 수 있어 둘레를 넉넉히 더 깐다
+  const m = GROUND_OVERSCAN;
+  tiled(scene, map, 'grass', { x: -m, y: -m, width: map.width + m * 2, height: map.height + m * 2 }, baseDepth);
 
   // 2) 바닥 사각형 + 건물 앞 보행로 (보행로는 맨 위 층)
   const rects: Layered[] = map.ground

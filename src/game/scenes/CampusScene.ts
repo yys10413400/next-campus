@@ -9,6 +9,7 @@ import type { AvatarDef, Direction, ObstacleDef, Rect, Vec2 } from '../../core/t
 import { ensurePlaceholderTextures } from '../placeholders';
 import { PROP_ART } from '../../config/props';
 import { Ambience } from '../systems/ambience';
+import { GroundPerspective, PROJ_ANCHOR } from '../systems/perspective';
 import { animKey, registerCharacterAnims } from '../systems/characterAnims';
 import { canUseTiledGround, drawTiledGround } from '../systems/groundRenderer';
 import { resolveMovement } from '../systems/movement';
@@ -31,6 +32,10 @@ const DEPTH_GROUND_DECAL = -90000;
 const DEPTH_CAST_SHADOW = -95000;
 /** 구름 그림자: 모든 건물·캐릭터 위 */
 const DEPTH_CLOUD = 900000;
+/** 이보다 깊이가 작으면 바닥(원근으로 휘는 바닥 카메라가 그림) */
+const DEPTH_FLAT_LIMIT = -50000;
+/** 이 이상은 화면 효과(구름·안개): 원근 위치 보정 안 함 */
+const DEPTH_SCREEN_FX = 800000;
 
 export class CampusScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
@@ -42,6 +47,10 @@ export class CampusScene extends Phaser.Scene {
   private locked = false;
   private interactables: Interactable[] = [];
   private ambience!: Ambience;
+  /** 바닥 원근 (디버그·캡처 도구에서도 읽는다) */
+  perspective: GroundPerspective | null = null;
+  /** 캐릭터 발이 화면 cameraTargetScreenY 에 오도록 카메라 중심을 위로 올리는 양 (월드 px) */
+  private followOffsetY = 0;
   private currentTarget: InteractTarget | null = null;
   private highlight!: Phaser.GameObjects.Ellipse;
   private lastSentPos = { x: 0, y: 0 };
@@ -124,6 +133,7 @@ export class CampusScene extends Phaser.Scene {
           .setOrigin(0.5, 0.5)
           .setDepth(b.anchor.y + 1);
         if (label.width > b.sign.maxWidth) label.setScale(b.sign.maxWidth / label.width);
+        label.setData(PROJ_ANCHOR, b.anchor);
       } else {
         this.add
           .text(b.anchor.x, b.anchor.y - b.visual.height - 6, b.name, {
@@ -136,7 +146,8 @@ export class CampusScene extends Phaser.Scene {
             padding: { x: 10, y: 5 },
           })
           .setOrigin(0.5, 1)
-          .setDepth(b.anchor.y + 1);
+          .setDepth(b.anchor.y + 1)
+          .setData(PROJ_ANCHOR, b.anchor);
       }
       addBlocker(b.anchor, b.collision);
       if (hasArt.has(b.id)) this.ambience.addBuilding(b);
@@ -169,7 +180,8 @@ export class CampusScene extends Phaser.Scene {
           padding: { x: 6, y: 3 },
         })
         .setOrigin(0.5, 1)
-        .setDepth(npc.anchor.y + 1);
+        .setDepth(npc.anchor.y + 1)
+        .setData(PROJ_ANCHOR, npc.anchor);
       const fb = NPC_SPRITE.sprite.footBody;
       addBlocker(npc.anchor, { x: -fb.width / 2, y: -fb.height, width: fb.width, height: fb.height });
       this.interactables.push({ target: { kind: 'npc', id: npc.id, label: npc.name }, point: npc.anchor, radius: 64 });
@@ -194,8 +206,15 @@ export class CampusScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, map.width, map.height);
     cam.setBackgroundColor('#9cc78a');
-    cam.startFollow(this.player, true, GAME_CONFIG.cameraLerp, GAME_CONFIG.cameraLerp);
+    // 따라가기는 update 에서 직접 한다 (원근 그리기가 캐릭터 좌표를 잠시 바꾸므로 Phaser 자동 따라가기를 쓰지 않음)
     this.applyZoom();
+    this.perspective = new GroundPerspective(
+      this,
+      GAME_CONFIG.groundPerspective,
+      (o) => o.depth !== undefined && o.depth < DEPTH_FLAT_LIMIT,
+      (o) => o.depth !== undefined && o.depth < DEPTH_SCREEN_FX,
+      '#9cc78a',
+    );
     this.snapCamera();
     const onRescale = () => this.applyZoom();
     this.scale.on('resize', onRescale);
@@ -320,13 +339,20 @@ export class CampusScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setZoom(base * rs);
     const viewHeight = this.scale.height / cam.zoom;
-    cam.setFollowOffset(0, (GAME_CONFIG.cameraTargetScreenY - 0.5) * viewHeight);
+    this.followOffsetY = (GAME_CONFIG.cameraTargetScreenY - 0.5) * viewHeight;
+  }
+
+  /** 카메라 중심을 캐릭터(발 위치를 화면 cameraTargetScreenY 에) 쪽으로 lerp 만큼 옮긴다. 맵 밖은 보이지 않게 제한 */
+  private followCamera(lerp: number) {
+    const cam = this.cameras.main;
+    const tx = this.player.x - cam.width / 2;
+    const ty = this.player.y - this.followOffsetY - cam.height / 2;
+    cam.setScroll(cam.clampX(cam.scrollX + (tx - cam.scrollX) * lerp), cam.clampY(cam.scrollY + (ty - cam.scrollY) * lerp));
   }
 
   /** 즉시 캐릭터 위치로 카메라를 옮긴다 (따라가기 위치 보정 포함) */
   private snapCamera() {
-    const cam = this.cameras.main;
-    cam.centerOn(this.player.x - cam.followOffset.x, this.player.y - cam.followOffset.y);
+    this.followCamera(1);
   }
 
   private stopPlayer() {
@@ -361,6 +387,7 @@ export class CampusScene extends Phaser.Scene {
     // 발 위치 기준 앞뒤 정렬
     this.player.setDepth(this.player.y);
     this.playerShadow.setPosition(this.player.x, this.player.y - 1);
+    this.followCamera(GAME_CONFIG.cameraLerp);
 
     this.updateInteraction();
 
