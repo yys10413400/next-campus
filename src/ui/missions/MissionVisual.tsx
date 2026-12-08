@@ -79,5 +79,22 @@ export default function MissionVisual({ visual }: { visual: Visual }) {
           <div className="chat-bubble">{visual.text}</div>
         </div>
       );
+    case 'ai-chat':
+      return (
+        <div className="ai-chat" aria-label="AI 챗봇과 나눈 대화">
+          <div className="ai-chat-row is-me">
+            <span className="ai-chat-who">나</span>
+            <div className="ai-chat-bubble">{visual.ask}</div>
+          </div>
+          <div className="ai-chat-row is-ai">
+            <span className="ai-chat-who" aria-hidden="true">
+              AI
+            </span>
+            <span className="sr-only">AI 챗봇의 답</span>
+            <div className="ai-chat-bubble">{visual.answer}</div>
+          </div>
+          {visual.note && <p className="news-note">{visual.note}</p>}
+        </div>
+      );
   }
 }

@@ -579,7 +579,9 @@ input {
   position: absolute;
   inset: 0;
   z-index: 60;
+  /* clip: 내부 사진이 화면보다 넓어도 포커스 이동 때 방이 옆으로 밀리지 않게 (hidden 은 스크롤이 된다) */
   overflow: hidden;
+  overflow: clip;
   background: var(--c-navy-800);
 }
 .interior .hud-top {
@@ -1396,6 +1398,226 @@ input {
   border-radius: 2px 14px 14px 14px;
   font-size: var(--fs-m);
   line-height: 1.6;
+}
+
+/* AI 챗봇 대화 (지어낸 것) */
+.ai-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: #e3e9ef;
+  border-radius: var(--radius-m);
+}
+.ai-chat-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.ai-chat-row.is-me {
+  flex-direction: row-reverse;
+}
+.ai-chat-who {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: var(--fs-s);
+  font-weight: 900;
+  background: var(--c-navy-500);
+  color: var(--c-white);
+}
+.is-ai .ai-chat-who {
+  background: #3a7bd5;
+}
+.ai-chat-bubble {
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-m);
+  line-height: 1.6;
+  background: var(--c-white);
+  border-radius: 14px 2px 14px 14px;
+}
+.is-ai .ai-chat-bubble {
+  border-radius: 2px 14px 14px 14px;
+  border: 2px solid #b8cde6;
+}
+
+/* AI 가르치기 */
+.train-step {
+  max-width: 920px;
+}
+.train-step h4 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-m);
+  color: var(--c-navy-700);
+}
+.train-features {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--fs-s);
+  color: var(--c-text-muted);
+}
+.train-features b {
+  margin-right: var(--space-2);
+  color: var(--c-navy-700);
+}
+.train-bins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.train-bin {
+  padding: var(--space-3);
+  background: #f1ece2;
+  border: 2px solid #d8ccb4;
+  border-bottom-width: 6px;
+  border-radius: var(--radius-m);
+}
+.train-count {
+  font-weight: 400;
+  color: var(--c-text-muted);
+  font-size: var(--fs-s);
+}
+.train-bin-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-height: 46px;
+  align-items: center;
+}
+.train-empty {
+  font-size: var(--fs-s);
+  color: var(--c-text-muted);
+}
+.train-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+}
+.train-chip.is-mine {
+  background: var(--c-white);
+  border: 2px solid var(--c-navy-500);
+  cursor: pointer;
+}
+.train-chip.is-mine:disabled {
+  cursor: default;
+}
+.train-pool {
+  padding: var(--space-3);
+  background: #e8edf1;
+  border-radius: var(--radius-m);
+}
+.train-pool ul,
+.train-test ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.train-card,
+.train-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--c-white);
+  border: 2px solid #c9d3db;
+  border-radius: var(--radius-m);
+}
+.train-name {
+  min-width: 90px;
+  font-weight: 700;
+}
+.train-label-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.train-label-btn {
+  min-width: 72px;
+}
+.train-run {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.train-run-note {
+  font-size: var(--fs-s);
+  color: var(--c-text-muted);
+}
+.train-test {
+  padding: var(--space-3);
+  border: 2px dashed #b9c5cf;
+  border-radius: var(--radius-m);
+}
+.train-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.train-answer small {
+  flex-basis: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-text-muted);
+}
+.train-answer.is-pending {
+  color: var(--c-text-muted);
+}
+.train-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 900;
+  color: var(--c-white);
+}
+.train-result.is-right {
+  background: #e6f5f2;
+  border-color: var(--c-teal-500);
+}
+.train-result.is-right .train-mark {
+  background: var(--c-teal-600);
+}
+.train-result.is-wrong {
+  background: #fbefee;
+  border-color: #e3b3b1;
+  border-style: dashed;
+}
+.train-result.is-wrong .train-mark {
+  background: var(--c-danger);
+}
+.train-result.is-thinking .sample-icon {
+  animation: train-think 0.45s ease-in-out infinite alternate;
+}
+@keyframes train-think {
+  to {
+    transform: translateY(-4px);
+  }
+}
+.sample-icon {
+  flex: none;
 }
 
 /* 로봇 격자 */

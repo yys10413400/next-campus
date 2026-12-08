@@ -245,7 +245,27 @@ export type MissionVisual =
   /** 지어낸 기사 카드. 실제 언론사·인물 이름을 쓰지 않는다 */
   | { kind: 'news'; source: string; date: string; headline: string; body: string; note?: string }
   /** 단톡방·SNS 메시지 한 개 */
-  | { kind: 'message'; from: string; text: string };
+  | { kind: 'message'; from: string; text: string }
+  /** AI 챗봇과 나눈 지어낸 대화 한 번 (질문 → AI 답) */
+  | { kind: 'ai-chat'; ask: string; answer: string; note?: string };
+
+/** AI 학습 실험에 쓰는 예시 한 개의 모양 (그림은 데이터로 그린다 — 이미지 파일 없음) */
+export interface AiSampleLook {
+  shape: 'round' | 'long' | 'bunch';
+  color: string;
+}
+
+/** AI 학습 실험의 예시 데이터 한 개 */
+export interface AiSample {
+  id: string;
+  /** 화면에 보이는 이름 (예: '빨간 사과') */
+  name: string;
+  look: AiSampleLook;
+  /** AI 가 보는 특징 값. 순서는 단계의 features 와 같다 (0~1) */
+  f: number[];
+  /** 정답 이름표 id. given 에서는 "이미 붙어 있는" 이름표 */
+  label: string;
+}
 
 /**
  * 미션 단계. kind 로 종류를 고른다 — 새 종류는 ui/missions/steps 에 화면을 하나 추가한다.
@@ -275,6 +295,29 @@ export type MissionStep =
       blocks: RobotCommand[];
       maxBody: number;
       maxRepeat: number;
+      hint: string;
+      explain: string;
+    }
+  /**
+   * AI 가르치기: 예시에 이름표를 붙여(분류) AI 를 학습시키고, 처음 보는 시험 예시로 확인한다.
+   * AI 는 "가장 닮은 예시"를 찾아 그 이름표를 따라 한다 (최근접 이웃, ui/missions/aiTrainer.ts).
+   * 시험 예시를 모두 맞히면 통과.
+   */
+  | {
+      kind: 'train-ai';
+      title: string;
+      question: string;
+      labels: { id: string; name: string }[];
+      /** AI 가 보는 특징 이름 (화면 설명용, AiSample.f 와 같은 순서) */
+      features: string[];
+      /** 이미 이름표가 붙어 있는 학습 데이터 (없으면 빈 배열) */
+      given: AiSample[];
+      /** 학생이 이름표를 붙일 예시. label 이 정답 */
+      pool: AiSample[];
+      /** 학습 전에 최소 몇 개를 분류해야 하는지 */
+      minSorted: number;
+      /** 학습에 쓰지 않은 시험 예시. label 이 정답 */
+      test: AiSample[];
       hint: string;
       explain: string;
     };

@@ -7,6 +7,7 @@ import MissionVisual from './MissionVisual';
 import ChoiceStep from './steps/ChoiceStep';
 import OrderStep from './steps/OrderStep';
 import RobotLoopStep from './steps/RobotLoopStep';
+import TrainAiStep from './steps/TrainAiStep';
 import RewardReveal from './RewardReveal';
 
 interface Props {
@@ -213,5 +214,7 @@ function StepView({ step, onSolved }: { step: MissionStep; onSolved: () => void 
       return <OrderStep step={step} onSolved={onSolved} />;
     case 'robot-loop':
       return <RobotLoopStep step={step} onSolved={onSolved} />;
+    case 'train-ai':
+      return <TrainAiStep step={step} onSolved={onSolved} />;
   }
 }
