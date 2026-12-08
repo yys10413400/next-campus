@@ -255,7 +255,17 @@ export type MissionVisual =
   /** 0·1 로 만든 픽셀 그림. rows 의 각 글자 '1' = 칠한 칸, '0' = 빈칸. showCode 면 옆에 숫자도 보여 준다 */
   | { kind: 'pixels'; rows: string[]; showCode?: boolean; showImage?: boolean }
   /** 글 카드: 제목 + 여러 줄 (의사결정나무 질문표, 목록 등). 줄 앞 칸 수(indent)로 들여쓰기 */
-  | { kind: 'card'; title?: string; lines: { text: string; indent?: number }[] };
+  | { kind: 'card'; title?: string; lines: { text: string; indent?: number }[] }
+  /** 도형으로 그린 작은 그림 (포스터·픽토그램·로고). 좌표는 viewBox(w×h) 기준. 이미지 파일 없이 데이터로 그린다 */
+  | { kind: 'shapes'; w: number; h: number; label: string; items: ShapeItem[] };
+
+/** shapes 그림의 도형 하나 */
+export type ShapeItem =
+  | { t: 'rect'; x: number; y: number; w: number; h: number; fill: string; r?: number; stroke?: string; sw?: number }
+  | { t: 'circle'; x: number; y: number; r: number; fill: string; stroke?: string; sw?: number }
+  | { t: 'poly'; points: string; fill: string; stroke?: string; sw?: number }
+  | { t: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; sw?: number }
+  | { t: 'text'; x: number; y: number; text: string; size: number; fill: string; anchor?: 'start' | 'middle' | 'end'; weight?: number };
 
 /** AI 학습 실험에 쓰는 예시 한 개의 모양 (그림은 데이터로 그린다 — 이미지 파일 없음) */
 export interface AiSampleLook {
@@ -288,7 +298,8 @@ export type MissionStep =
       title: string;
       question: string;
       visual?: MissionVisual;
-      options: { text: string; correct?: boolean; feedback?: string }[];
+      /** visual 이 있으면 보기 안에 그림을 함께 보여 준다 (그림 고르기) */
+      options: { text: string; correct?: boolean; feedback?: string; visual?: MissionVisual }[];
       /** 정답을 고른 뒤 보여 줄 설명 */
       explain: string;
     }
@@ -303,6 +314,21 @@ export type MissionStep =
       blocks: RobotCommand[];
       maxBody: number;
       maxRepeat: number;
+      hint: string;
+      explain: string;
+    }
+  /**
+   * 색 고르기: 포스터의 배경색과 글자색을 골라, 글자가 잘 보이는지(명도 대비) 확인한다.
+   * 대비 비율(WCAG 방식 계산)이 minRatio 이상이면 통과. 규칙 기반 계산 — AI 아님.
+   */
+  | {
+      kind: 'contrast-pick';
+      title: string;
+      question: string;
+      /** 미리 보기 포스터의 제목·작은 글 */
+      poster: { title: string; sub: string };
+      colors: { name: string; hex: string }[];
+      minRatio: number;
       hint: string;
       explain: string;
     }

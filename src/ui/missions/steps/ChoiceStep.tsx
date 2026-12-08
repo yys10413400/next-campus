@@ -28,7 +28,7 @@ export default function ChoiceStep({ step, onSolved }: { step: Step; onSolved: (
       )}
       <div className="step-main">
         <p className="step-question">{step.question}</p>
-        <div className="choice-list" role="group" aria-label="보기">
+        <div className={`choice-list${step.options.some((o) => o.visual) ? ' has-pics' : ''}`} role="group" aria-label="보기">
           {step.options.map((o, i) => {
             const isWrong = wrong.includes(i);
             const isRight = solved && picked === i;
@@ -43,6 +43,11 @@ export default function ChoiceStep({ step, onSolved }: { step: Step; onSolved: (
                 <span className="choice-mark" aria-hidden="true">
                   {isRight ? '✓' : isWrong ? '✗' : String.fromCharCode(65 + i)}
                 </span>
+                {o.visual && (
+                  <span className="choice-pic">
+                    <MissionVisual visual={o.visual} />
+                  </span>
+                )}
                 <span>{o.text}</span>
                 {isWrong && <span className="sr-only">(다시 생각해 봐요)</span>}
                 {isRight && <span className="sr-only">(정답)</span>}

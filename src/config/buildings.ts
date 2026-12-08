@@ -98,8 +98,8 @@ export const BUILDINGS: BuildingDef[] = [
   building('design-studio', '디자인 스튜디오', '디자인', '캐릭터, 로고, 포스터를 직접 디자인하는 곳이에요.', '#d9734e', { x: 1470, y: 570 },
     planned([
       ['character', '캐릭터 디자인'],
-      ['color-layout', '색상과 레이아웃'],
-      ['logo', '로고 제작'],
+      ['color-layout', '색상과 레이아웃 (포스터)', 'rule-sim', true],
+      ['logo', '픽토그램과 로고', 'rule-sim', true],
       ['poster', '포스터 제작'],
       ['goods', '디지털 굿즈 제작'],
     ]),

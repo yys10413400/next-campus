@@ -36,10 +36,20 @@
 | AI 윤리·챗봇 오류 | AI 연구소 `ai-lab.wrong-answer`, `ai-lab.prompt-design` | 있음 |
 | 카드 뒤집기 마술 | 챌린지 센터 `challenge-center.parity-magic` 카드 뒤집기 마술: 틀린 곳 찾기 | **새로 만듦** |
 | 조건문(만약 ~라면) | 코딩 연구소 `coding-lab.condition-robot` 조건문 로봇 (새 단계 `robot-if`) | **새로 만듦** |
+| 포스터 만들기 (색 대비·크기·정렬·묶기) | 디자인 스튜디오 `design-studio.poster` 포스터 디자인 (새 단계 `contrast-pick`) | **새로 만듦** |
+| 픽토그램·학급 로고 | 디자인 스튜디오 `design-studio.pictogram-logo` 픽토그램과 로고 | **새로 만듦** |
 
 ### 추가 조사 (2026-12-08)
 - 카드 뒤집기 마술: 학생이 5×5 로 카드를 놓으면 교사가 가로·세로 한 줄씩 더해 색 카드를 짝수로 맞추고, 한 장 뒤집힌 카드를 홀수 줄의 교차점으로 찾는다. 바코드·QR코드와 연결해 마무리 (CS Unplugged, CS Field Guide).
 - 조건문: 미로 퍼즐로 조건문을 소개하는 수업안, 벽에 닿으면 동작을 바꾸는 엔트리 예제, 로봇 시점에서 방향을 판단하는 웹 미로 도구. 엔트리의 ‘~할 때까지 반복’ + ‘만약 ~라면’ 조합을 미로 로봇으로 옮김.
+
+### 디자인 조사 (2026-12-08)
+- 포스터: 초등 미술 6학년 포스터 수업 자료와 포스터 디자인 글에서 공통으로 강조하는 것은 ① 멀리서도 읽히는 색 대비(밝은 색 + 어두운 색), ② 제목은 크게·정보는 작게(크기 대비), ③ 글 시작을 한 줄에 맞추는 정렬, ④ 관련 정보를 가까이 묶기, ⑤ 같은 색·글꼴 반복. 디자인 기본 원리(대비·반복·정렬·근접)와 같다.
+- ‘다 만든 포스터를 멀리 두고 눈을 가늘게 떠서 보기’는 디자이너들이 쓰는 확인 방법이라 마지막 문제로 넣음.
+- 색 대비 정답은 웹 접근성 기준(WCAG 명도 대비 4.5:1 이상)으로 계산해 학생이 고른 색 짝을 판정한다. 색약 친구를 위해 색만으로 정보를 나누지 않는 내용도 넣음.
+- 픽토그램: 초등 4학년 미술 픽토그램 지도 연구에서 ‘단순화(꼭 필요한 모양만 남기기)’와 ‘말 없이 뜻 전하기’를 핵심으로 다룸 → 좋은 픽토그램 고르기, 뜻 맞히기.
+- 학급 로고: 교사들이 학급 로고를 만들 때 반의 특징 → 상징 하나 → 단순한 스케치 → 작게·흑백으로 확인하는 순서로 진행. 남의 로고를 그대로 따라 그리지 않는 저작권 이야기도 함께 함.
+- 학생이 직접 그리는 활동(실제 포스터·로고 그리기)은 아직 없다. 지금은 원리를 고르고 확인하는 단계까지만.
 
 ## 4. 참고한 자료
 - 인천광역시교육청, AI리드&워크 사례나눔집 — https://aicei.ice.go.kr/ebook/book/20240229_134749/text.html
@@ -57,3 +67,11 @@
 - CS Field Guide, The parity magic trick — https://www.csfieldguide.org.nz/en/chapters/coding-error-control/the-parity-magic-trick/
 - Epic Games, 조건문 수업안 (미로 퍼즐) — https://dev.epicgames.com/documentation/fortnite/conditional-statements-lesson-plan-in-fortnite-creative?lang=ko
 - 헬로메이플 엔트리 튜토리얼 (벽에 닿으면) — https://www.hellomaple.org/
+- 누구나 쉽게 만드는 포스터 디자인 5가지 핵심 비법 (브런치) — https://brunch.co.kr/@morningwalk/724
+- 포스터 디자인 및 레이아웃, 타이포그래피 (CLIP STUDIO TIPS) — https://tips.clip-studio.com/ko-kr/articles/12054
+- 2015개정 미술 활동 SET 6학년 1학기 (참쌤스쿨) — https://chamssaem.com/727
+- 초등미술에서의 픽토그램 지도 방안: 4학년을 중심으로 (학위논문) — https://scienceon.kisti.re.kr/srch/selectPORSrchArticle.do?cn=DIKO0011008600
+- 우리 반만의 특별한 로고와 굿즈 (미리캔버스 교육 블로그) — https://blog.miricanvas.com/special-logos-goods-ai-class
+- 학급 로고 만들기 사례 (미리캔버스 커뮤니티) — https://community.miricanvas.com/7916x82r8kvkd24kpyg3
+- Graphic Design: Compositional principles (대비·반복·정렬·근접) — https://opentextbc.ca/graphicdesign/chapter/3-3-compositional-principles-strategies-for-arranging-things-better/
+- W3C WCAG 2.1 명도 대비 기준 — https://www.w3.org/TR/WCAG21/#contrast-minimum

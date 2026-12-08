@@ -46,7 +46,7 @@
 | kind | 하는 일 | 칸 |
 |---|---|---|
 | `explain` | 읽고 "다음" | `title`, `body`(문단 배열), `visual?` |
-| `choice` | 보기 고르기. 정답을 고를 때까지 다시 고름 | `question`, `options[{ text, correct?, feedback? }]`, `explain`(정답 뒤 설명), `visual?` |
+| `choice` | 보기 고르기. 정답을 고를 때까지 다시 고름. 보기마다 `visual` 을 주면 그림 카드로 나란히 보임 | `question`, `options[{ text, correct?, feedback?, visual? }]`, `explain`(정답 뒤 설명), `visual?` |
 | `order` | 보기를 눌러 차례대로 칸에 놓기 (태블릿용으로 끌기 대신 누르기). 화면에서는 섞여 나옴 | `question`, `items`(**정답 순서로** 쓴다), `explain`, `hint?`(두 번 틀리면 보임) |
 | `robot-loop` | 반복 상자에 명령 블록을 넣고 횟수를 정해 로봇 실행 (규칙 기반) | `question`, `grid`, `blocks`, `maxBody`, `maxRepeat`, `hint`, `explain` |
 | `prompt-build` | 기본 부탁에 조건 카드를 골라 붙여 AI 에게 보내고, 미리 써 둔 답이 어떻게 달라지는지 봄 (규칙 기반). 목표에 필요한 카드만 모두 넣으면 통과 | `question`, `goal`, `base`, `cards[{ id, text, need?, tip? }]`, `answers[{ cards, text }]`, `explain` |
@@ -54,13 +54,14 @@
 
 | `robot-if` | 조건문 로봇: ‘깃발에 닿을 때까지 반복 { 만약 앞이 막혔다면 [ ] 아니면 [ ] }’ 두 칸에 블록을 하나씩 고름. 같은 자리를 맴돌면 멈춤 | `question`, `grid`, `blocks`, `hint`, `explain` |
 | `pick-cell` | 카드 격자에서 정답 칸 하나 누르기 (‘1’ 색 면, ‘0’ 뒷면) | `question`, `rows`, `answer{ x, y }`, `extraLine?`(마지막 줄·칸 표시), `retry?`, `hint`, `explain` |
+| `contrast-pick` | 배경색·글자색을 하나씩 골라 포스터 미리보기를 만들고 ‘잘 보임’ 별(★)로 확인. 두 색의 명도 대비가 `minRatio` 이상이면 통과 (WCAG 대비 계산, `ui/missions/contrast.ts`) | `question`, `poster{ title, sub }`, `colors[{ name, hex }]`, `minRatio`, `hint`, `explain` |
 | `random` | **다시 할 때마다 다른 문제.** 미션을 시작할 때 `variants` 중 한 묶음을 뽑아 그 자리에 넣는다. 묶음에는 단계를 여러 개 넣을 수 있다 (예: 계단 설명 + 같은 계단 풀기). 묶음 안에 `random` 을 또 넣지는 않는다 | `variants`(단계 배열의 배열) |
 
 - `choice` 보기와 `order` 보기는 할 때마다 순서가 섞인다 (정답 자리를 외우지 않게). 그래서 보기 글에 "위의 보기", "첫 번째 것" 같은 자리 말을 쓰지 않는다.
 - 문제 묶음은 한 자리에 **3개 이상** 두는 것을 권한다. 묶음끼리 단계 수가 달라도 된다 (진행 칸 수는 시작할 때 정해진다).
 - 처리: `ui/missions/rollSteps.ts`.
 
-`visual`(단계 옆 그림): `robot-grid`(로봇 격자) · `news`(지어낸 기사 카드: 출처·날짜·제목·본문) · `message`(단톡방 메시지) · `ai-chat`(AI 챗봇과 나눈 지어낸 대화: `ask` → `answer`, `note?`) · `robot-code`(격자 + 프로그램 목록, `repeat?` 이면 반복 상자) · `bit-cards`(점 카드 0·1) · `pixels`(0·1 픽셀 그림, `showCode`·`showImage`) · `card`(제목 + 줄 목록, `indent` 로 질문 나무 표현).
+`visual`(단계 옆 그림): `robot-grid`(로봇 격자) · `news`(지어낸 기사 카드: 출처·날짜·제목·본문) · `message`(단톡방 메시지) · `ai-chat`(AI 챗봇과 나눈 지어낸 대화: `ask` → `answer`, `note?`) · `robot-code`(격자 + 프로그램 목록, `repeat?` 이면 반복 상자) · `bit-cards`(점 카드 0·1) · `pixels`(0·1 픽셀 그림, `showCode`·`showImage`) · `card`(제목 + 줄 목록, `indent` 로 질문 나무 표현) · `shapes`(사각형·원·다각형·선·글자로 그리는 작은 그림: 포스터·픽토그램·로고. `design-studio.ts` 의 `poster()`·`pic()` 도우미로 만든다).
 
 ### 로봇 격자 (`RobotGrid`)
 - 칸 좌표: 왼쪽 위가 `(0, 0)`, 오른쪽으로 x, 아래로 y.
@@ -117,4 +118,6 @@
 | AI 연구소 | 스무고개 AI: 질문으로 분류하기 (6단계: 의사결정나무 설명 → 좋은 첫 질문 → 나무 따라가기 → AI가 틀린 이유 → 만드는 순서 → 정리) | 4~6 | rule-sim | 40 XP, 12 코인 |
 | 챌린지 센터 | 0과 1 비밀 암호 (7단계: 설명 → 점 카드 읽기 → 수 만들기 → 카드 규칙 → 그림 한 줄 적기 → 숫자 그림 맞히기 → 정리) — CS 언플러그드 | 4~6 | rule-sim | 50 XP, 15 코인 |
 | 코딩 연구소 | 조건문 로봇: 만약 ~라면 (5단계: 설명 → 생활 속 조건문 → 다음 행동 예측 → 미로 조건문 로봇 → 조건문의 힘) | 5~6 | rule-sim | 60 XP, 20 코인 |
+| 디자인 스튜디오 | 포스터 디자인: 한눈에 잘 보이게 (6단계: 설명 → 잘 보이는 포스터 고르기 → 배경·글자색 직접 고르기 → 크기·정렬·묶기 중 하나 → 모두를 위한 색·글꼴·눈 가늘게 뜨기 중 하나 → 정리) | 4~6 | rule-sim | 50 XP, 15 코인 |
+| 디자인 스튜디오 | 픽토그램과 로고: 단순하게, 한눈에 (7단계: 설명 → 좋은 픽토그램 고르기 → 픽토그램 뜻 → 작게·흑백 로고 → 따라 하기·색 개수 → 로고 계획 순서 → 정리) | 4~6 | rule-sim | 40 XP, 12 코인 |
 | 챌린지 센터 | 카드 뒤집기 마술: 틀린 곳 찾기 (7단계: 설명 → 짝수 맞추기 → 작은 판 → 큰 판 → 두 장이 뒤집히면 → 쓰이는 곳 → 정리) — CS 언플러그드 패리티 마술 | 4~6 | rule-sim | 50 XP, 15 코인 |

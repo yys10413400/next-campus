@@ -165,5 +165,33 @@ export default function MissionVisual({ visual }: { visual: Visual }) {
           </ul>
         </div>
       );
+    case 'shapes':
+      return <ShapesView visual={visual} />;
   }
+}
+
+/** 도형 그림 (포스터·픽토그램·로고) */
+export function ShapesView({ visual }: { visual: Extract<Visual, { kind: 'shapes' }> }) {
+  return (
+    <svg className="shapes-view" viewBox={`0 0 ${visual.w} ${visual.h}`} role="img" aria-label={visual.label}>
+      {visual.items.map((it, i) => {
+        switch (it.t) {
+          case 'rect':
+            return <rect key={i} x={it.x} y={it.y} width={it.w} height={it.h} rx={it.r ?? 0} fill={it.fill} stroke={it.stroke} strokeWidth={it.sw} />;
+          case 'circle':
+            return <circle key={i} cx={it.x} cy={it.y} r={it.r} fill={it.fill} stroke={it.stroke} strokeWidth={it.sw} />;
+          case 'poly':
+            return <polygon key={i} points={it.points} fill={it.fill} stroke={it.stroke} strokeWidth={it.sw} strokeLinejoin="round" />;
+          case 'line':
+            return <line key={i} x1={it.x1} y1={it.y1} x2={it.x2} y2={it.y2} stroke={it.stroke} strokeWidth={it.sw ?? 2} strokeLinecap="round" />;
+          case 'text':
+            return (
+              <text key={i} x={it.x} y={it.y} fontSize={it.size} fill={it.fill} textAnchor={it.anchor ?? 'start'} fontWeight={it.weight ?? 700}>
+                {it.text}
+              </text>
+            );
+        }
+      })}
+    </svg>
+  );
 }

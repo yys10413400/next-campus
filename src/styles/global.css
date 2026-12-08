@@ -2445,3 +2445,104 @@ button.code-block:active:not(:disabled) {
   background: var(--c-white);
   box-shadow: inset 0 0 0 3px #f2c94c;
 }
+
+/* 도형 그림 */
+.shapes-view {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 그림이 있는 보기 */
+.choice-list.has-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+.choice-list.has-pics .choice-opt {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  padding: var(--space-3);
+}
+.choice-list.has-pics .choice-mark {
+  align-self: flex-start;
+}
+.choice-pic {
+  display: block;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  border: 1px solid #d5dde3;
+}
+
+/* 색 고르기 */
+.poster-preview {
+  aspect-ratio: 3 / 4;
+  max-width: 280px;
+  margin: 0 auto;
+  border-radius: var(--radius-m);
+  border: 1px solid #c9d3db;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+  transition: background 0.2s, color 0.2s;
+}
+.poster-title {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.poster-sub {
+  font-size: var(--fs-m);
+  font-weight: 700;
+}
+.poster-meter {
+  text-align: center;
+  margin: var(--space-2) 0 0;
+  font-weight: 700;
+  color: var(--c-navy-700);
+}
+.poster-meter span {
+  color: #d99a1e;
+  letter-spacing: 2px;
+}
+.swatch-row {
+  margin-bottom: var(--space-3);
+}
+.swatch-label {
+  font-weight: 800;
+  color: var(--c-navy-700);
+  margin-bottom: var(--space-2);
+}
+.swatch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3) 0 6px;
+  border: 2px solid #c9d3db;
+  border-radius: 999px;
+  background: var(--c-white);
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--c-text);
+}
+.swatch.is-picked {
+  border-color: var(--c-navy-700);
+  box-shadow: 0 0 0 2px var(--c-navy-700);
+}
+.swatch-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
