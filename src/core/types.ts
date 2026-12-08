@@ -127,7 +127,12 @@ export interface BuildingDef {
 
 export interface ObstacleDef {
   id: string;
-  kind: 'tree' | 'bench' | 'lamp' | 'planter' | 'screen' | 'block';
+  /** 소품 종류 = config/props.ts 의 PROP_ART 키. block 은 그림 없이 막기만 한다 (연못 등) */
+  kind:
+    | 'tree' | 'tree-round' | 'tree-pine' | 'tree-ginkgo'
+    | 'bench' | 'lamp' | 'planter' | 'screen'
+    | 'hedge' | 'flowerbed' | 'bikerack' | 'signpost' | 'fountain'
+    | 'block';
   /** 지면 기준점 (발 위치와 같은 개념) */
   anchor: Vec2;
   /** anchor 기준 충돌 영역 */

@@ -49,9 +49,19 @@ export function ensurePlaceholderTextures(scene: Phaser.Scene, needGround = true
   ensureCharacterTexture(scene, NPC_SPRITE.sprite, NPC_SPRITE.colors);
 
   // 소품: 그림 파일이 없으면 config/props.ts 의 표시 크기로 임시 도형을 그린다
-  const painters = { tree: paintTree, bench: paintBench, lamp: paintLamp, planter: paintPlanter, screen: paintScreen };
+  const painters: Record<string, (ctx: CanvasRenderingContext2D, w: number, h: number) => void> = {
+    tree: paintTree,
+    'tree-round': paintTree,
+    'tree-pine': paintTree,
+    'tree-ginkgo': paintTree,
+    bench: paintBench,
+    bikerack: paintBench,
+    lamp: paintLamp,
+    signpost: paintLamp,
+    screen: paintScreen,
+  };
   for (const [kind, art] of Object.entries(PROP_ART)) {
-    const paint = painters[kind as keyof typeof painters];
+    const paint = painters[kind] ?? paintPlanter;
     canvasTexture(scene, art.textureKey, art.width, art.height, (ctx) => paint(ctx, art.width, art.height));
   }
 }

@@ -31,6 +31,16 @@ export const PROP_ART = {
   planter: prop('planter', 90, 35.5, 92, 'assets/props/planter.png'),
   // 화면(짙은 남색→청록)은 위쪽 약 130px, 그 아래는 기둥. 글자는 화면 가운데에 쓴다
   screen: prop('screen', 300, 197, 220, 'assets/props/screen.png', 68),
+  // 조경 소품 (나무 3종은 흔들림·그림자 대상 — config/ambience.ts)
+  'tree-round': prop('tree-round', 96, 117, 66, 'assets/props/tree-round.png'),
+  'tree-pine': prop('tree-pine', 66, 109, 46, 'assets/props/tree-pine.png'),
+  'tree-ginkgo': prop('tree-ginkgo', 100, 144.5, 66, 'assets/props/tree-ginkgo.png'),
+  hedge: prop('hedge', 120, 25.5, 122, 'assets/props/hedge.png'),
+  flowerbed: prop('flowerbed', 100, 32.5, 0, 'assets/props/flowerbed.png'),
+  bikerack: prop('bikerack', 110, 29.5, 108, 'assets/props/bikerack.png'),
+  signpost: prop('signpost', 46, 79, 18, 'assets/props/signpost.png'),
+  // 광장 중앙 분수 (랜드마크)
+  fountain: prop('fountain', 190, 160, 196, 'assets/props/fountain.png'),
 } as const;
 
 export type PropKind = keyof typeof PROP_ART;

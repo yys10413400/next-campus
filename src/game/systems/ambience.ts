@@ -61,7 +61,7 @@ export class Ambience {
       shadow.setAngle(-c.angleDeg);
     }
     const t = AMBIENCE.treeSway;
-    if (kind === 'tree' && t.enabled && this.motion) {
+    if (t.kinds.includes(kind) && t.enabled && this.motion) {
       this.sway.push({
         img,
         shadow,

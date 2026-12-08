@@ -76,9 +76,10 @@ const groundStyle: GroundStyle = {
 };
 
 let treeN = 0;
-const tree = (x: number, y: number): ObstacleDef => ({
+type TreeKind = 'tree' | 'tree-round' | 'tree-pine' | 'tree-ginkgo';
+const tree = (x: number, y: number, kind: TreeKind = 'tree'): ObstacleDef => ({
   id: `tree-${++treeN}`,
-  kind: 'tree',
+  kind,
   anchor: { x, y },
   collision: { x: -14, y: -12, width: 28, height: 14 },
 });
@@ -94,6 +95,13 @@ const planter = (id: string, x: number, y: number): ObstacleDef => ({
   anchor: { x, y },
   collision: { x: -42, y: -18, width: 84, height: 20 },
 });
+
+/** 이름 없이 자주 쓰는 조경 소품 (충돌은 그림 아랫부분만) */
+let propN = 0;
+const deco = (kind: 'hedge' | 'flowerbed' | 'bikerack' | 'signpost', x: number, y: number): ObstacleDef => {
+  const c = { hedge: [116, 14], flowerbed: [92, 16], bikerack: [106, 12], signpost: [10, 8] }[kind];
+  return { id: `${kind}-${++propN}`, kind, anchor: { x, y }, collision: { x: -c[0] / 2, y: -c[1], width: c[0], height: c[1] } };
+};
 
 const lamp = (id: string, x: number, y: number): ObstacleDef => ({
   id,
@@ -133,13 +141,30 @@ const obstacles: ObstacleDef[] = [
   bench('bench-2', 1390, 1060),
   bench('bench-3', 1010, 880),
   bench('bench-4', 1390, 880),
-  planter('planter-1', 1200, 1080),
+  // 광장 중앙 분수 (랜드마크). 화단은 전광판 양옆으로
+  { id: 'fountain', kind: 'fountain', anchor: { x: 1200, y: 1010 }, collision: { x: -86, y: -56, width: 172, height: 58 } },
+  planter('planter-1', 985, 812),
+  planter('planter-2', 1415, 812),
   // 연못 (통과 불가) — 마이 스튜디오 뒤로 가리지 않게 40 위로
   { id: 'pond', kind: 'block', anchor: { x: 1340, y: 1290 }, collision: { x: -90, y: -110, width: 180, height: 110 } },
   // 가로수
-  ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x) => tree(x, 790)),
-  ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x) => tree(x, 1230)),
-  ...[200, 440, 940, 1460, 1960, 2200].map((x) => tree(x, 220)),
+  // 가로수: 큰길 아래는 기본 나무와 은행나무를 번갈아, 보행로 아래는 둥근 나무, 맨 뒤는 침엽수 숲
+  ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x, i) => tree(x, 790, i % 2 ? 'tree-ginkgo' : 'tree')),
+  ...[230, 500, 680, 950, 1450, 1720, 1900, 2170].map((x) => tree(x, 1230, 'tree-round')),
+  ...[200, 440, 940, 1460, 1960, 2200].map((x) => tree(x, 220, 'tree-pine')),
+  ...[320, 560, 820, 1340, 1580, 1840, 2080].map((x) => tree(x, 190, 'tree-pine')),
+  // 보행로 양옆 생울타리 (보행로 바로 위·아래 잔디)
+  ...[330, 790, 1610, 2070].flatMap((x) => [deco('hedge', x - 64, 900), deco('hedge', x + 64, 900), deco('hedge', x - 64, 986), deco('hedge', x + 64, 986)]),
+  // 잔디밭 꽃밭
+  ...[[560, 1100], [1840, 1100], [330, 1100], [2070, 1100]].map(([x, y]) => deco('flowerbed', x, y)),
+  // 꽃밭 사이 둥근 나무
+  ...[445, 1955].map((x) => tree(x, 1070, 'tree-round')),
+  // 광장 옆 자전거 거치대
+  deco('bikerack', 860, 1100),
+  deco('bikerack', 1540, 1100),
+  // 큰길 교차로 안내 표지판
+  deco('signpost', 1145, 770),
+  deco('signpost', 1255, 1598),
 ];
 
 export const CAMPUS_MAP: MapDef = {
@@ -148,7 +173,7 @@ export const CAMPUS_MAP: MapDef = {
   width: W,
   height: H,
   background: { textureKey: 'map-campus', src: null },
-  spawn: { x: 1200, y: 1000 },
+  spawn: { x: 1200, y: 1085 },
   walkPadding: 24,
   ground,
   groundStyle,
@@ -160,7 +185,7 @@ export const CAMPUS_MAP: MapDef = {
     {
       id: 'guide',
       name: '캠퍼스 안내원 하늘',
-      anchor: { x: 1080, y: 990 },
+      anchor: { x: 1060, y: 1000 },
       dialogue: [
         '넥스트 캠퍼스에 온 걸 환영해요!',
         '키보드 방향키나 W·A·S·D로 걸을 수 있어요. 태블릿에서는 왼쪽 아래 조이스틱을 쓰세요.',

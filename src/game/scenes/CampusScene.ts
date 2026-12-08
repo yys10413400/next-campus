@@ -268,15 +268,9 @@ export class CampusScene extends Phaser.Scene {
       const img = this.add.image(o.anchor.x, o.anchor.y, art.textureKey).setOrigin(0.5, 1).setDisplaySize(art.width, art.height).setDepth(o.anchor.y);
       this.ambience.addProp(o.kind, img);
     };
+    if (o.kind !== 'block') put(PROP_ART[o.kind]);
     switch (o.kind) {
-      case 'tree':
-      case 'bench':
-      case 'lamp':
-      case 'planter':
-        put(PROP_ART[o.kind]);
-        break;
       case 'screen': {
-        put(PROP_ART.screen);
         const h = PROP_ART.screen.height;
         const messages = ['NEXT CAMPUS', '오늘도 새로운 걸 만들어 봐요', '건물 입구에서 E 키 또는 들어가기 버튼', '캠퍼스 v0.1 프로토타입'];
         const t = this.add

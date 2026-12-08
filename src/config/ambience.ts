@@ -14,7 +14,7 @@ export const AMBIENCE = {
     length: 0.42,
     /** 그림자 기울기 (도). 클수록 오른쪽으로 눕는다 */
     angleDeg: 52,
-    kinds: ['tree', 'lamp'] as string[],
+    kinds: ['tree', 'tree-round', 'tree-pine', 'tree-ginkgo', 'lamp', 'signpost'] as string[],
   },
   /** 건물 오른쪽 땅에 드리우는 부드러운 그림자 */
   buildingShadow: {
@@ -36,6 +36,7 @@ export const AMBIENCE = {
     /** 캐릭터가 이 거리 안을 지나가면 한 번 더 크게 흔들린다 */
     brushRadius: 46,
     brushAngleDeg: 4,
+    kinds: ['tree', 'tree-round', 'tree-pine', 'tree-ginkgo'] as string[],
   },
   /** 캠퍼스 위를 천천히 지나가는 구름 그림자 */
   cloudShadows: {
