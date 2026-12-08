@@ -163,8 +163,9 @@ export class CampusScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, map.width, map.height);
     cam.setBackgroundColor('#9cc78a');
-    cam.startFollow(this.player, true, GAME_CONFIG.cameraLerp, GAME_CONFIG.cameraLerp, 0, 30);
+    cam.startFollow(this.player, true, GAME_CONFIG.cameraLerp, GAME_CONFIG.cameraLerp);
     this.applyZoom();
+    this.snapCamera();
     const onRescale = () => this.applyZoom();
     this.scale.on('resize', onRescale);
     this.registry.events.on('changedata-renderScale', onRescale);
@@ -190,7 +191,7 @@ export class CampusScene extends Phaser.Scene {
         this.player.setPosition(b.anchor.x + b.exitPoint.x, b.anchor.y + b.exitPoint.y);
         this.facing = 'down';
         this.stopPlayer();
-        cam.centerOn(this.player.x, this.player.y);
+        this.snapCamera();
       }),
       bus.on('avatar:change', ({ avatarId }) => this.applyAvatar(getAvatar(avatarId))),
     );
@@ -280,12 +281,24 @@ export class CampusScene extends Phaser.Scene {
     return (this.registry.get('renderScale') as number | undefined) ?? 1;
   }
 
-  /** 카메라 배율 = 화면 크기에 따른 배율 × 해상도 배율. 화면 크기 판단은 CSS 픽셀 기준. */
+  /**
+   * 카메라 배율 = (화면 CSS 폭 ÷ 보이는 월드 폭, 최소·최대 제한) × 해상도 배율.
+   * 캐릭터 발이 화면 cameraTargetScreenY 높이에 오도록 따라가기 위치를 조정한다.
+   */
   private applyZoom() {
     const rs = this.renderScale;
     const cssWidth = this.scale.width / rs;
-    const base = cssWidth < GAME_CONFIG.smallScreenWidth ? GAME_CONFIG.cameraZoomSmallScreen : GAME_CONFIG.cameraZoom;
-    this.cameras.main.setZoom(base * rs);
+    const base = Phaser.Math.Clamp(cssWidth / GAME_CONFIG.cameraViewWidth, GAME_CONFIG.cameraZoomMin, GAME_CONFIG.cameraZoomMax);
+    const cam = this.cameras.main;
+    cam.setZoom(base * rs);
+    const viewHeight = this.scale.height / cam.zoom;
+    cam.setFollowOffset(0, (GAME_CONFIG.cameraTargetScreenY - 0.5) * viewHeight);
+  }
+
+  /** 즉시 캐릭터 위치로 카메라를 옮긴다 (따라가기 위치 보정 포함) */
+  private snapCamera() {
+    const cam = this.cameras.main;
+    cam.centerOn(this.player.x - cam.followOffset.x, this.player.y - cam.followOffset.y);
   }
 
   private stopPlayer() {

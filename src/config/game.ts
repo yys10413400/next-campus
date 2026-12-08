@@ -4,10 +4,18 @@ export const GAME_CONFIG = {
   playerSpeed: 210,
   /** 카메라가 캐릭터를 따라가는 부드러움 (0~1, 1 = 즉시) */
   cameraLerp: 0.12,
-  /** 카메라 확대 배율. 태블릿처럼 작은 화면에서는 자동으로 조금 줄인다 */
-  cameraZoom: 1,
-  cameraZoomSmallScreen: 0.8,
-  smallScreenWidth: 820,
+  /**
+   * 카메라 구도 (docs/ASSET_GUIDE.md 3절).
+   * cameraViewWidth: 화면 가로에 보이는 월드 폭(px). 화면이 넓으면 더 확대된다.
+   *   813 = 캐릭터(80px)가 1366×768 화면 높이의 약 17% — 연구소 시안 구도.
+   *   (467 로 하면 현재 건물(폭 300)이 화면의 64% 가 되지만 캐릭터가 너무 커지고 흐려짐)
+   * 확대 배율은 cameraZoomMin ~ cameraZoomMax 사이로 제한 (세로로 긴 휴대폰에서 너무 작아지지 않게).
+   * cameraTargetScreenY: 캐릭터 발이 화면 위에서부터 이 비율 위치에 오도록 (0.5 = 가운데, 시안 0.70).
+   */
+  cameraViewWidth: 813,
+  cameraZoomMin: 0.8,
+  cameraZoomMax: 3,
+  cameraTargetScreenY: 0.7,
   /**
    * 고해상도 화면(윈도우 배율 125~200%, 레티나, 태블릿)에서 흐리지 않도록
    * 화면 픽셀 밀도에 맞춰 그린다. 저사양 기기 부담을 막기 위해 이 배율을 넘지 않는다.
