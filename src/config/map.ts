@@ -102,12 +102,31 @@ const lamp = (id: string, x: number, y: number): ObstacleDef => ({
   collision: { x: -6, y: -6, width: 12, height: 8 },
 });
 
+/**
+ * 건물 앞마당 한 벌: 문 앞 판석 길 양옆 잔디에 정원등 2개, 그 바깥에 벤치 2개 (AI 연구소 시안과 같은 구성).
+ * doorX = 문 가운데 x, y = 소품이 땅에 닿는 y (큰길 바로 위). 길 폭 140 기준.
+ */
+const frontYard = (id: string, doorX: number, y: number): ObstacleDef[] => [
+  lamp(`lamp-${id}-1`, doorX - 84, y - 2),
+  lamp(`lamp-${id}-2`, doorX + 84, y - 2),
+  bench(`bench-${id}-1`, doorX - 150, y),
+  bench(`bench-${id}-2`, doorX + 150, y),
+];
+
 const obstacles: ObstacleDef[] = [
   // AI 연구소 앞마당: 판석 길 양옆 잔디에 정원등과 벤치 (시안)
   lamp('lamp-ai-1', 256, 604),
   lamp('lamp-ai-2', 544, 604),
   bench('bench-ai-1', 198, 606),
   bench('bench-ai-2', 602, 606),
+  // 나머지 건물 앞마당 (문 x 는 config/buildings.ts 의 anchor.x + entrance.x)
+  ...frontYard('coding', 914, 624),
+  ...frontYard('design', 1456, 624),
+  ...frontYard('media', 1986, 624),
+  ...frontYard('challenge', 402, 1602),
+  ...frontYard('gallery', 880, 1602),
+  ...frontYard('mystudio', 1470, 1602),
+  ...frontYard('market', 1961, 1602),
   // 광장 대형 디지털 전광판
   { id: 'plaza-screen', kind: 'screen', anchor: { x: 1200, y: 820 }, collision: { x: -130, y: -20, width: 260, height: 22 } },
   bench('bench-1', 1010, 1060),
