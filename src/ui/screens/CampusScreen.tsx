@@ -94,6 +94,12 @@ export default function CampusScreen({ profile, setProfile, onExitToTitle, onRes
     bus.emit('input:lock', overlayOpen);
   }, [overlayOpen, ready]);
 
+  // 건물 안(캠퍼스가 완전히 가려짐)에서는 게임 그리기를 멈춘다
+  const inBuilding = buildingId !== null;
+  useEffect(() => {
+    bus.emit('game:pause', inBuilding);
+  }, [inBuilding, ready]);
+
   // 터치가 감지되면 조이스틱 표시
   useEffect(() => {
     const onTouch = () => setShowJoystick(true);

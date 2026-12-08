@@ -66,6 +66,7 @@ public/assets/*              최종 그래픽 리소스 자리 (현재 비어 �
 | `interact:key` | 게임→UI | E/스페이스/엔터 입력, 그 순간의 대상 포함 |
 | `player:position` | 게임→UI | 1.5초마다(움직였을 때만) 위치 → 프로필에 저장 |
 | `input:lock` | UI→게임 | 팝업·건물 내부가 열려 있으면 true → 이동 정지 |
+| `game:pause` | UI→게임 | 건물 안(캠퍼스가 가려짐) → 게임 루프 재우기 / 나오면 깨우기 |
 | `building:exit` | UI→게임 | 건물에서 나옴 → 그 건물 출구 지점으로 이동 |
 | `avatar:change` | UI→게임 | 아바타 변경 |
 

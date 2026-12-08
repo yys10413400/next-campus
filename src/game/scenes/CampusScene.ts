@@ -249,6 +249,8 @@ export class CampusScene extends Phaser.Scene {
         this.snapCamera();
       }),
       bus.on('avatar:change', ({ avatarId }) => this.applyAvatar(getAvatar(avatarId))),
+      // 건물 안에서는 캠퍼스가 보이지 않으므로 게임 루프를 재운다 (미션 화면이 버벅이지 않게)
+      bus.on('game:pause', (v) => (v ? this.game.loop.sleep() : this.game.loop.wake())),
     );
     const cleanup = () => {
       this.unsubscribers.forEach((u) => u());

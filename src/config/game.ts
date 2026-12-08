@@ -30,6 +30,12 @@ export const GAME_CONFIG = {
    * 그림은 표시 크기의 2배로 제작한다 (docs/ASSET_GUIDE.md).
    */
   maxRenderScale: 2,
+  /**
+   * 자동 화질 낮추기: 화면이 이 속도(초당 장면 수)보다 느린 상태가 checkSeconds 동안 이어지면
+   * 렌더 배율을 step 만큼 낮춘다 (minScale 까지, 한 번 낮추면 다시 올리지 않음).
+   * 고화질 모니터 + 느린 그래픽 카드에서 "렉 걸린 것처럼" 끊기는 것을 막는다.
+   */
+  autoQuality: { enabled: true, minFps: 45, checkSeconds: 3, step: 0.5, minScale: 1 },
   /** 가상 조이스틱: 이 값보다 덜 밀면 멈춘 것으로 본다 (0~1) */
   joystickDeadZone: 0.18,
   joystickRadius: 56,

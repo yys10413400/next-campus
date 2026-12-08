@@ -87,6 +87,9 @@ export class GroundPerspective {
   private ctl: GroundPerspectiveController | null = null;
   private saved: Saved[] = [];
   private margin = 1;
+  /** 바닥 오브젝트의 월드 범위 캐시 (대부분 움직이지 않으므로 위치·각도가 바뀔 때만 다시 계산) */
+  private boundsCache = new WeakMap<object, { x: number; y: number; angle: number; sx: number; sy: number; r: Phaser.Geom.Rectangle | null }>();
+  private view = new Phaser.Geom.Rectangle();
 
   /**
    * @param isGround 바닥에 속한 오브젝트(휘어지는 바닥 카메라가 그림)인지
@@ -171,11 +174,17 @@ export class GroundPerspective {
     const main = this.scene.cameras.main;
     const gid = this.groundCam.id;
     const mid = main.id;
+    // 바닥 카메라가 찍는 범위 (+ 여유). 이 밖의 바닥 조각은 그리지 않는다 — 바닥 조각이 수백 개라
+    // 전부 그리면 한 장면에 10ms 가까이 걸린다 (저사양에서 끊김의 주원인).
+    const gv = this.groundCam.worldView;
+    const pad = Math.max(gv.width, gv.height) * 0.12;
+    this.view.setTo(gv.x - pad, gv.y - pad, gv.width + pad * 2, gv.height + pad * 2);
     this.saved.length = 0;
     for (const child of this.scene.children.list) {
       const o = child as Projectable;
       if (this.isGround(o)) {
-        o.cameraFilter = mid; // 주 카메라는 바닥을 그리지 않음
+        // 주 카메라는 바닥을 그리지 않음. 화면 밖 바닥은 두 카메라 모두 그리지 않음
+        o.cameraFilter = this.groundInView(o) ? mid : mid | gid;
         continue;
       }
       o.cameraFilter = gid; // 바닥 카메라는 세워진 것을 그리지 않음
@@ -188,6 +197,26 @@ export class GroundPerspective {
       o.scaleX *= p.s;
       o.scaleY *= p.s;
     }
+  }
+
+  /** 바닥 오브젝트가 바닥 카메라 범위에 걸치는지. 범위를 모르는 것(그래픽 묶음 등)은 늘 그린다 */
+  private groundInView(o: Projectable): boolean {
+    const t = o as Projectable & { angle?: number; getBounds?: (out?: Phaser.Geom.Rectangle) => Phaser.Geom.Rectangle; type?: string };
+    if (typeof t.getBounds !== 'function' || t.type === 'Graphics') return true;
+    let c = this.boundsCache.get(o);
+    const angle = t.angle ?? 0;
+    if (!c || c.x !== o.x || c.y !== o.y || c.angle !== angle || c.sx !== o.scaleX || c.sy !== o.scaleY) {
+      let r: Phaser.Geom.Rectangle | null = null;
+      try {
+        r = t.getBounds(new Phaser.Geom.Rectangle());
+      } catch {
+        r = null;
+      }
+      c = { x: o.x, y: o.y, angle, sx: o.scaleX, sy: o.scaleY, r };
+      this.boundsCache.set(o, c);
+    }
+    if (!c.r) return true;
+    return Phaser.Geom.Rectangle.Overlaps(this.view, c.r);
   }
 
   private restore() {

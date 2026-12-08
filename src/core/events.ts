@@ -18,6 +18,8 @@ export interface GameEvents {
   'player:position': { x: number; y: number };
   /** UI → 게임: 팝업이 열려 있으면 이동 금지 */
   'input:lock': boolean;
+  /** UI → 게임: 캠퍼스가 완전히 가려짐(건물 안) → 게임 그리기를 멈춰 기기 부담을 줄인다 */
+  'game:pause': boolean;
   /** UI → 게임: 건물에서 나옴 → 입구 앞으로 이동 */
   'building:exit': { buildingId: string };
   /** UI → 게임: 아바타 변경 */
