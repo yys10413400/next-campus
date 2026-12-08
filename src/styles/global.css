@@ -1446,6 +1446,99 @@ input {
   border: 2px solid #b8cde6;
 }
 
+/* 프롬프트 조립 */
+.prompt-step {
+  max-width: 820px;
+}
+.prompt-goal {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: #fff8e6;
+  border-left: 5px solid var(--c-gold);
+  line-height: 1.6;
+}
+.prompt-goal b {
+  margin-right: var(--space-2);
+  color: #5a4710;
+}
+.prompt-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.prompt-card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  font-size: var(--fs-m);
+  text-align: left;
+  background: var(--c-white);
+  color: var(--c-text);
+  border: 2px dashed #b9c5cf;
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.prompt-card:hover:not(:disabled) {
+  border-color: var(--c-navy-500);
+}
+.prompt-card.is-on {
+  border-style: solid;
+  border-color: #3a7bd5;
+  background: #eaf2fc;
+}
+.prompt-card:disabled {
+  cursor: default;
+}
+.prompt-card-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 900;
+  background: #e8edf1;
+  color: var(--c-navy-700);
+}
+.prompt-card.is-on .prompt-card-mark {
+  background: #3a7bd5;
+  color: var(--c-white);
+}
+.prompt-compose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-navy-700);
+  color: var(--c-text-on-dark);
+  border-radius: var(--radius-m);
+}
+.prompt-label {
+  flex-basis: 100%;
+  font-size: var(--fs-s);
+  color: var(--c-text-on-dark-muted);
+}
+.prompt-text {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  font-size: var(--fs-l);
+  line-height: 1.5;
+}
+.prompt-reply {
+  margin-top: var(--space-3);
+}
+.prompt-reply .ai-chat-bubble {
+  max-width: 100%;
+}
+.prompt-reply .ai-chat-bubble p {
+  margin: 0;
+}
+
 /* AI 가르치기 */
 .train-step {
   max-width: 920px;
@@ -1466,9 +1559,34 @@ input {
 }
 .train-bins {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  /* 열 수는 이름표 수만큼 (TrainAiStep 의 인라인 style) — 좁은 화면에서도 한 줄 */
   gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+@media (max-width: 520px) {
+  .train-bins {
+    gap: var(--space-1);
+  }
+  .train-bin {
+    padding: var(--space-2);
+  }
+  .train-bin h4 {
+    font-size: var(--fs-s);
+  }
+  .train-chip {
+    width: 38px;
+    height: 38px;
+  }
+  .train-label-btns {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+  }
+  .train-label-btn {
+    flex: 1;
+    min-width: 0;
+    padding-left: var(--space-1);
+    padding-right: var(--space-1);
+  }
 }
 .train-bin {
   padding: var(--space-3);

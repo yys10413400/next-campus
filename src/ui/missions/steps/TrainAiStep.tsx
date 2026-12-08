@@ -73,7 +73,12 @@ export default function TrainAiStep({ step, onSolved }: { step: Step; onSolved: 
       </p>
 
       {/* 학습 데이터: 이름표별 바구니 */}
-      <div className="train-bins" role="group" aria-label="학습 데이터 바구니">
+      <div
+        className="train-bins"
+        role="group"
+        aria-label="학습 데이터 바구니"
+        style={{ gridTemplateColumns: `repeat(${step.labels.length}, minmax(0, 1fr))` }}
+      >
         {step.labels.map((l) => {
           const inBin = examples.filter((e) => e.label === l.id);
           return (

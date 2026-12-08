@@ -320,6 +320,24 @@ export type MissionStep =
       test: AiSample[];
       hint: string;
       explain: string;
+    }
+  /**
+   * 프롬프트 조립: 기본 부탁(base)에 조건 카드를 골라 붙여 AI 에게 보낸다 (규칙 기반 — 답은 미리 써 둔 것).
+   * 목표에 필요한 카드(need)를 모두 넣고, 필요 없는 카드는 빼면 통과.
+   * AI 답 고르기: 고른 카드에 모두 들어 있는 answers 중, 목표에 없는 카드를 가장 많이 담은 답 → 카드 수가 가장 많은 답.
+   * cards: [] 인 답이 기본 답이다 (꼭 하나 둔다).
+   */
+  | {
+      kind: 'prompt-build';
+      title: string;
+      question: string;
+      /** 만들어야 할 결과 (학생에게 보이는 목표) */
+      goal: string;
+      /** 조건 없이 보내는 기본 부탁. 예: '고양이에 대해 써 줘.' */
+      base: string;
+      cards: { id: string; text: string; need?: boolean; /** need 카드가 빠졌을 때 보여 줄 생각거리 */ tip?: string }[];
+      answers: { cards: string[]; text: string }[];
+      explain: string;
     };
 
 export interface MissionDef {

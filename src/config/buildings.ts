@@ -53,13 +53,11 @@ function building(
 export const BUILDINGS: BuildingDef[] = [
   building('ai-lab', 'AI 연구소', 'AI', '인공지능이 어떻게 배우고 판단하는지 실험하는 곳이에요.', '#3a7bd5', { x: 400, y: 540 },
     planned([
-      ['prompt', '프롬프트 설계 미션', 'rule-sim'],
+      // 생성형 AI·카메라 인식 활동은 두지 않는다 (DECISIONS D26)
+      ['prompt', '프롬프트 설계 미션', 'rule-sim', true],
       ['classify', 'AI 데이터 분류와 학습 실험', 'ai-real', true],
-      ['image-recognition', 'AI 이미지 인식', 'ai-real'],
-      ['pose', '손동작·자세 인식', 'ai-real'],
       ['wrong-answer', 'AI의 잘못된 답변 찾기', 'rule-sim', true],
       ['bias', '데이터 편향 이해하기', 'rule-sim', true],
-      ['ai-project', 'AI 창작 프로젝트', 'none'],
     ]),
     'assets/buildings/ai-lab.png',
     {
