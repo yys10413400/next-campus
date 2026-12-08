@@ -37,7 +37,7 @@ React 19 · TypeScript · Vite · Phaser 4 (2D 게임 엔진) · 순수 CSS(디�
 - [CLAUDE.md](CLAUDE.md) — 개발 규칙 (AI 도우미·개발자 공통)
 - [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) — 전체 기획
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 기술 구조와 데이터 흐름
-- [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) — 그래픽 리소스 적용 방법
+- [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) — 그래픽 제작 규격서 (좌표·크기·파일 규칙·적용 방법)
 - [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — 디자인 원칙과 임시 토큰
 - [docs/ROADMAP.md](docs/ROADMAP.md) — 단계별 개발 계획
 - [docs/DECISIONS.md](docs/DECISIONS.md) — 확정 사항 / 미결정 사항
