@@ -73,7 +73,7 @@ export const BUILDINGS: BuildingDef[] = [
       // 앞마당은 config/map.ts 의 판석 길로 그린다
       apron: null,
     }),
-  building('coding-lab', '코딩 연구소', '코딩', '블록코딩부터 게임 만들기까지, 생각을 코드로 옮기는 곳이에요.', '#1f9e8f', { x: 893, y: 600 },
+  building('coding-lab', '코딩 연구소', '코딩', '블록코딩부터 게임 만들기까지, 생각을 코드로 옮기는 곳이에요.', '#1f9e8f', { x: 918, y: 570 },
     planned([
       ['blocks', '블록코딩'],
       ['algorithm', '알고리즘'],
@@ -81,7 +81,19 @@ export const BUILDINGS: BuildingDef[] = [
       ['debugging', '디버깅'],
       ['game-making', '게임 제작'],
       ['external-apps', '교육용 코딩 웹앱 연결'],
-    ])),
+    ]),
+    'assets/buildings/coding-lab.png',
+    {
+      // 시안 오른쪽 청록 건물. 이미지 860×517 → 표시 430×258.5.
+      // 오른쪽 세로 큰길(x 1165) 때문에 AI 연구소보다 좁게, 연구소와 간격 43
+      width: 430,
+      height: 258.5,
+      collision: { x: -212, y: -130, width: 424, height: 128 },
+      entrance: { x: 0, y: 22, radius: 70 },
+      exitPoint: { x: 0, y: 52 },
+      sign: { x: 0, y: -183.5, maxWidth: 110, fontSize: 20, color: '#0f5b54' },
+      apron: null,
+    }),
   building('design-studio', '디자인 스튜디오', '디자인', '캐릭터, 로고, 포스터를 직접 디자인하는 곳이에요.', '#d9734e', { x: 1610, y: 600 },
     planned([
       ['character', '캐릭터 디자인'],

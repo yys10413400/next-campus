@@ -23,6 +23,9 @@ const ground: GroundRect[] = [
   // AI 연구소 앞마당 (시안): 화단 앞 판석 띠 + 문 앞에서 큰길까지 넓은 판석 길
   { kind: 'plaza', x: 150, y: 540, width: 500, height: 14 },
   { kind: 'plaza', x: 275, y: 530, width: 250, height: 120 },
+  // 코딩 연구소 앞: 화단 앞 판석 띠 + 큰길까지 판석 길
+  { kind: 'plaza', x: 703, y: 570, width: 430, height: 14 },
+  { kind: 'plaza', x: 848, y: 560, width: 140, height: 90 },
   // 연못
   { kind: 'water', x: 1250, y: 1220, width: 180, height: 110 },
 ];
