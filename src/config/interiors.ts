@@ -1,15 +1,15 @@
 import type { InteriorDef } from '../core/types';
 
 /**
- * 건물 내부 분위기. 최종 내부 그림이 오면 backdropSrc 에 경로(public/ 기준)만 넣는다.
- * 그림이 없으면 벽·바닥 색과 소품(props)으로 간단히 그린다 (ui/screens/BuildingInterior.tsx).
+ * 건물 내부 분위기. 내부 그림은 backdropSrc (public/ 기준, 1672×941 JPG, docs/ASSET_GUIDE.md 16절).
+ * 그림이 없거나 못 불러오면 벽·바닥 색과 소품(props)으로 간단히 그린다 (ui/screens/BuildingInterior.tsx) — 지우지 않는다.
  * 소품 x·w 는 방 폭 대비 %. 가운데(약 30~70)는 미션 보드가 가리므로 소품을 양옆에 둔다.
  */
 export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'ai-lab',
     tagline: '서버 불빛이 깜빡이는 실험실',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/ai-lab.jpg',
     wall: '#dfe9f5',
     floor: '#b9c8d8',
     trim: '#3a7bd5',
@@ -24,7 +24,7 @@ export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'coding-lab',
     tagline: '로봇과 코드가 기다리는 둥근 실습실',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/coding-lab.jpg',
     wall: '#dcefe9',
     floor: '#a9c9bf',
     trim: '#1f9e8f',
@@ -40,7 +40,7 @@ export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'design-studio',
     tagline: '물감 냄새가 나는 밝은 작업실',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/design-studio.jpg',
     wall: '#f6e7dc',
     floor: '#d8b99f',
     trim: '#d9734e',
@@ -55,7 +55,7 @@ export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'media-center',
     tagline: '뉴스 화면이 켜진 방송 스튜디오',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/media-center.jpg',
     wall: '#e6dff3',
     floor: '#b7aacb',
     trim: '#8a5cc7',
@@ -70,7 +70,7 @@ export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'challenge-center',
     tagline: '자물쇠와 퍼즐이 숨어 있는 도전의 방',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/challenge-center.jpg',
     wall: '#efe6cc',
     floor: '#c9b98d',
     trim: '#c9a227',
@@ -84,7 +84,7 @@ export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'gallery',
     tagline: '친구들의 작품이 걸릴 하얀 전시실',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/gallery.jpg',
     wall: '#eef2ec',
     floor: '#c4cfbf',
     trim: '#4f8f5a',
@@ -99,7 +99,7 @@ export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'my-studio',
     tagline: '아직 비어 있는 나만의 작업실',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/my-studio.jpg',
     wall: '#e3ecf3',
     floor: '#c7a983',
     trim: '#2c6e9b',
@@ -113,7 +113,7 @@ export const INTERIORS: InteriorDef[] = [
   {
     buildingId: 'market',
     tagline: '차양 아래 상품이 진열될 가게 거리',
-    backdropSrc: null,
+    backdropSrc: 'assets/interiors/market.jpg',
     wall: '#f4e3e6',
     floor: '#cdb3b8',
     trim: '#c2566e',

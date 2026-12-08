@@ -622,6 +622,28 @@ input {
     repeating-linear-gradient(0deg, transparent 0 39px, rgba(0, 0, 0, 0.05) 39px 41px),
     var(--floor);
 }
+/* 내부 그림. 특징 있는 소품이 그림 양옆에 있어서, 세로로 긴 화면(태블릿)에서 cover 로 채우면 양옆이 잘린다.
+   → 그림은 바닥에 붙여 폭 max(화면 폭, 화면 높이×1.25) 로 그리고(양옆을 조금만 자름),
+     위에 남는 자리는 같은 그림을 흐리게 깔아 채운다. 16:9 화면에서는 꽉 맞는다. */
+.room-photo-blur {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center top;
+  filter: blur(18px);
+}
+.room-photo {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100%, 125vh);
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 7%);
+}
 /* 소품: 가로 위치·폭은 설정(%), 높이는 종류별. 벽에 붙는 것과 바닥에 서는 것 */
 .room-prop {
   position: absolute;

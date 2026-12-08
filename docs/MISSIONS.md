@@ -73,7 +73,8 @@
 
 ## 6. 건물 내부 그림
 - `config/interiors.ts` 의 건물별 `wall`·`floor`·`trim`·`light` 색과 `props`(창문·화면·선반·책상·화분·포스터·게시판·조명·이젤·서버 랙)로 방을 그린다.
-- 최종 내부 그림이 오면 `backdropSrc` 에 경로(`assets/interiors/<건물 id>.png`, public 기준)만 넣으면 소품 대신 그 그림이 깔린다. 가운데는 미션 보드가 가리므로 그림의 주요 볼거리는 양옆에 둔다.
+- 지금은 8개 건물 모두 그림이 있다: `backdropSrc: 'assets/interiors/<건물 id>.jpg'` (public 기준). 그림이 있으면 소품 대신 그 그림이 깔린다.
+- 그림을 바꿀 때는 ASSET_GUIDE 16절 규격(1672×941, 가운데 비우기, 글자 없음)을 따른다.
 
 ## 7. 현재 미션
 | 건물 | 미션 | 학년 | 방식 | 보상 |

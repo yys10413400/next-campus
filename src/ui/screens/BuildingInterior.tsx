@@ -155,21 +155,26 @@ function InteriorRoom({ interior }: { interior: InteriorDef }) {
     ['--trim' as string]: interior.trim,
     ['--light' as string]: interior.light,
   };
-  if (interior.backdropSrc) {
-    return <div className="room" style={{ ...style, backgroundImage: `url(${interior.backdropSrc})`, backgroundSize: 'cover', backgroundPosition: 'center' }} aria-hidden="true" />;
-  }
+  // 그림이 있어도 아래에 색·소품 방을 깔아 둔다: 그림을 불러오는 동안·못 불러왔을 때 빈 화면이 되지 않게
   return (
     <div className="room" style={style} aria-hidden="true">
       <div className="room-wall" />
       <div className="room-trim" />
       <div className="room-floor" />
-      {interior.props.map((p, i) => (
-        <div
-          key={i}
-          className={`room-prop prop-${p.kind}`}
-          style={{ left: `${p.x}%`, width: `${p.w}%`, ['--c' as string]: p.color ?? interior.trim }}
-        />
-      ))}
+      {!interior.backdropSrc &&
+        interior.props.map((p, i) => (
+          <div
+            key={i}
+            className={`room-prop prop-${p.kind}`}
+            style={{ left: `${p.x}%`, width: `${p.w}%`, ['--c' as string]: p.color ?? interior.trim }}
+          />
+        ))}
+      {interior.backdropSrc && (
+        <>
+          <div className="room-photo-blur" style={{ backgroundImage: `url(${interior.backdropSrc})` }} />
+          <div className="room-photo" style={{ backgroundImage: `url(${interior.backdropSrc})` }} />
+        </>
+      )}
     </div>
   );
 }
