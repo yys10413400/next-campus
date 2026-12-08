@@ -162,6 +162,13 @@ export interface GroundStyle {
   roadCenterLine: { color: number; alpha: number; width: number; dash: number; gap: number } | null;
   /** 건물 입구 앞 보행로 (건물 anchor 기준 사각형) */
   buildingApron: Rect | null;
+  /**
+   * 바닥 원근(세로 압축). 비스듬히 내려다보면 바닥 무늬가 세로로 납작해 보인다.
+   * 1 = 바로 위에서 본 것, 0.7 = 약 45° 로 내려다본 느낌. 바닥 재질 타일의 세로 크기에 곱한다.
+   */
+  foreshorten: number;
+  /** 연석의 앞면(남쪽 면) 두께 (월드 px). 비스듬히 볼 때 돌의 옆면이 보이게 한다. 0 = 없음 */
+  curbFace: { height: number; color: number; alpha: number };
 }
 
 export interface MapDef {

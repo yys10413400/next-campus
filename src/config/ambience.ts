@@ -49,4 +49,12 @@ export const AMBIENCE = {
     speedX: 9,
     speedY: 3,
   },
+  /** 화면 위쪽(먼 곳)이 살짝 뿌옇게 — 비스듬히 내려다볼 때 멀어지는 느낌 */
+  distanceHaze: {
+    enabled: true,
+    color: '#eef4f6',
+    alpha: 0.5,
+    /** 화면 높이 대비 안개 높이 */
+    heightRatio: 0.3,
+  },
 } as const;

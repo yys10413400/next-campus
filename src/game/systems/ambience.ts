@@ -8,6 +8,7 @@ import type { BuildingDef, MapDef } from '../../core/types';
  */
 
 const CLOUD_KEY = 'fx-cloud-shadow';
+const HAZE_KEY = 'fx-distance-haze';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,6 +31,7 @@ interface Cloud {
 export class Ambience {
   private sway: SwayItem[] = [];
   private clouds: Cloud[] = [];
+  private haze: Phaser.GameObjects.Image | null = null;
   private readonly motion: boolean;
 
   constructor(
@@ -143,7 +145,28 @@ export class Ambience {
     }
   }
 
+  /** 화면 위쪽 먼 곳 안개 (화면에 고정, 매 프레임 카메라 위치에 맞춘다) */
+  addDistanceHaze(depth: number) {
+    const h = AMBIENCE.distanceHaze;
+    if (!h.enabled) return;
+    if (!this.scene.textures.exists(HAZE_KEY)) {
+      const tex = this.scene.textures.createCanvas(HAZE_KEY, 4, 256);
+      if (!tex) return;
+      const g = tex.context.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, h.color);
+      g.addColorStop(1, `${h.color}00`);
+      tex.context.fillStyle = g;
+      tex.context.fillRect(0, 0, 4, 256);
+      tex.refresh();
+    }
+    this.haze = this.scene.add.image(0, 0, HAZE_KEY).setOrigin(0, 0).setAlpha(h.alpha).setDepth(depth);
+  }
+
   update(time: number, delta: number, player: { x: number; y: number }) {
+    if (this.haze) {
+      const v = this.scene.cameras.main.worldView;
+      this.haze.setPosition(v.x, v.y).setDisplaySize(v.width, v.height * AMBIENCE.distanceHaze.heightRatio);
+    }
     const t = AMBIENCE.treeSway;
     for (const s of this.sway) {
       const near = Phaser.Math.Distance.Between(player.x, player.y, s.img.x, s.img.y) < t.brushRadius;

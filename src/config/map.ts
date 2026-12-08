@@ -57,6 +57,9 @@ const groundStyle: GroundStyle = {
   roadCenterLine: { color: 0xffffff, alpha: 0.85, width: 3, dash: 24, gap: 20 },
   // 입구 → 큰길 보행로 (임시 바닥의 건물 앞 보행로와 같은 위치)
   buildingApron: { x: -30, y: -6, width: 60, height: 60 },
+  // 시안처럼 약 45° 로 내려다본 느낌 (판석·잔디결이 세로로 납작)
+  foreshorten: 0.7,
+  curbFace: { height: 5, color: 0x8d969e, alpha: 0.95 },
 };
 
 let treeN = 0;

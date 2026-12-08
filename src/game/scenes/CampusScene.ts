@@ -148,6 +148,7 @@ export class CampusScene extends Phaser.Scene {
     // 소품·장애물
     for (const o of map.obstacles) this.placeObstacle(o, addBlocker);
     this.ambience.addClouds();
+    this.ambience.addDistanceHaze(DEPTH_CLOUD + 1);
 
     // NPC
     for (const npc of map.npcs) {
@@ -352,7 +353,7 @@ export class CampusScene extends Phaser.Scene {
     }
 
     const m = resolveMovement(ix, iy, GAME_CONFIG.playerSpeed, this.facing);
-    this.player.setVelocity(m.vx, m.vy);
+    this.player.setVelocity(m.vx, m.vy * GAME_CONFIG.verticalSpeedScale);
     this.facing = m.dir;
     const key = animKey(this.avatar.sprite.textureKey, m.moving ? 'walk' : 'idle', this.facing);
     if (this.player.anims.currentAnim?.key !== key) this.player.play(key, true);

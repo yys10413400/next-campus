@@ -16,6 +16,8 @@ export const GAME_CONFIG = {
   cameraZoomMin: 0.8,
   cameraZoomMax: 3,
   cameraTargetScreenY: 0.7,
+  /** 비스듬히 내려다보는 시점이라 위아래 이동은 화면에서 짧아 보이게 조금 느리게 (1 = 좌우와 같음) */
+  verticalSpeedScale: 0.8,
   /**
    * 고해상도 화면(윈도우 배율 125~200%, 레티나, 태블릿)에서 흐리지 않도록
    * 화면 픽셀 밀도에 맞춰 그린다. 저사양 기기 부담을 막기 위해 이 배율을 넘지 않는다.
